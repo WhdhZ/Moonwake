@@ -1,0 +1,52 @@
+<style>
+#hud #bagKey{gap:6px;display:flex;padding:0 10px;color:#ffe4a1;font-weight:600;border-right:1px solid #eed79842}
+#bagKey img,#moneyIcon{image-rendering:pixelated;width:22px;height:22px}
+#buff{position:absolute;top:80px;left:20px;color:#ffe09d;background:#121d33e8;border-radius:3px;padding:4px 9px}
+#ledger{position:absolute;inset:0;pointer-events:auto;background:#070f23a3;display:grid;place-items:center;backdrop-filter:blur(3px)}
+#journal{width:min(655px,95vw);max-height:94vh;overflow:auto;--edge:#ad8d5d;padding:18px 21px;border:2px solid #c39456}
+#journal header,#journal footer,#customer,#tabs,#amount,#payment{display:flex;align-items:center}
+#journal header{justify-content:space-between;margin-bottom:12px}
+#customer{font-weight:bold;font-size:15px;color:var(--gold);gap:8px}
+#shopName{font:700 23px/1.3 SimSun,serif;letter-spacing:3px}
+#hud #journal button{width:auto;height:auto;border-radius:4px;cursor:pointer;padding:8px 13px}
+#hud #journal button:disabled{opacity:.4;cursor:default;outline:none}
+#hud #journal #closeShop{margin-left:9px;padding:5px 9px;font-size:19px}
+#tabs{gap:4px;margin-bottom:13px;border-bottom:1px solid #80633d}
+#hud #tabs button{background:#273856;color:#d2dfed;min-width:82px;font-size:14px;border-radius:4px 4px 0 0}
+#hud #tabs button.selected,#hud #journal button#confirm{background:#ffcf74;color:#281b23;font-weight:bold;box-shadow:inset 0 -3px #c0773d}
+#hud #journal button#confirm:hover{background:#ffe1a1}
+#shelves{display:grid;grid-template-columns:minmax(235px,1.18fr) 1fr;gap:18px}
+#inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start}
+#hud #inventory button{position:relative;flex-direction:column;color:#f9ecd2;padding:6px 2px 7px;background:#243550;border:1px solid #405574;min-height:80px;font-size:13px;gap:4px}
+#hud #inventory button.selected{background:#574039;border:1px solid var(--gold);box-shadow:inset 0 0 0 2px #8d633c}
+#inventory img{image-rendering:pixelated;width:40px;height:40px;margin-top:7px}
+.inPanel #hint,.inPanel #help,.inPanel #notice{display:none!important}
+#inventory .unseen img{filter:brightness(0) invert(.56) sepia(.2) hue-rotate(166deg);opacity:.7}
+#inventory small{position:absolute;top:5px;right:5px;color:#ffdb86;font:600 13px Consolas}
+#inventory .empty{grid-column:span 3;color:#b3c3d4;text-align:center;padding:26px 8px;line-height:1.8}
+#details{background:#0c172c;border:1px solid #4a5267;border-radius:4px;display:flex;flex-direction:column;gap:12px;min-height:246px;padding:15px}
+#details h3{font-size:17px;margin:0;color:#ffda8e}
+#details p{font-size:13px;line-height:1.8;color:#e1d4bd;margin:0;min-height:60px}
+#meta{font-size:12px;color:#88dbd6}
+#amount{justify-content:center;gap:10px;margin-top:auto}
+#hud #amount button{padding:4px 10px;color:#ffde96;background:#293955;font-size:14px}
+#payment{gap:6px;justify-content:space-between;font-size:14px;color:var(--gold);margin-top:auto}
+#journal footer{font-size:13px;color:#c3d2df;border-top:1px solid #786344;margin-top:16px;padding-top:12px;line-height:1.6}
+#journal footer.good{color:#89f2c6}
+@media(max-width:610px){#hud #actions #bagKey{padding:0 3px}#bagKey img{width:16px;height:16px}#tally{display:none}#shelves{grid-template-columns:1fr}#inventory{grid-template-columns:repeat(4,1fr);max-height:31vh;overflow:auto}#details{min-height:auto;gap:7px}#details p{min-height:0}#journal{padding:13px}#hud #tabs button{min-width:61px;padding:6px}#shopName{font-size:19px}}
+</style>
+<div id="buff" hidden></div>
+<div id="ledger" hidden><section class="panel" id="journal" role="dialog" aria-modal="true" aria-labelledby="shopName">
+<header><span id="shopName"></span><div id="customer"><img id="moneyIcon" alt=""><span id="balance"></span><button id="closeShop" aria-label="关闭">×</button></div></header>
+<div id="tabs"></div>
+<div id="shelves">
+  <div id="inventory"></div>
+  <div id="details">
+    <h3 id="itemName"></h3>
+    <div id="meta"></div><p id="itemText"></p>
+    <div id="amount"><button id="less">−</button><span id="qty"></span><button id="moreQty">＋</button><button id="maxQty">最大</button></div>
+    <div id="payment"><span id="total"></span><button id="confirm"></button></div>
+  </div>
+</div>
+<footer id="shopNote" role="status"></footer>
+</section></div>

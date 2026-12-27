@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080f26">
+<title>月汐渡口 · Moonwake</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060c1e;overflow:hidden;user-select:none;-webkit-user-select:none;color:#fff6d5;font:12px "Microsoft YaHei",sans-serif}
+main{position:fixed;inset:0;display:grid;place-items:center;touch-action:none}
+canvas{display:block;image-rendering:pixelated;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+nav{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:2px;opacity:0;pointer-events:none;transition:opacity .45s;align-items:center;padding:3px 6px;background:#061329c9;border:1px solid #b8eaff30;border-radius:9px;backdrop-filter:blur(8px)}
+nav.show,nav:focus-within{opacity:1;pointer-events:auto}
+button{appearance:none;display:grid;place-items:center;width:38px;height:38px;cursor:pointer;background:transparent;border:0;border-radius:6px;color:#d3f4ff}
+button:hover,button:focus-visible{background:#7cc2f128}
+button[aria-pressed=true]{color:#ffcf78}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#motion[aria-pressed=true] .playing,#motion[aria-pressed=false] .paused{display:none}
+@media(pointer:coarse){button{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<main><canvas aria-label="月汐渡口。WASD 行走，拖动旋转，滚轮缩放，双击复位。空格跳跃，Esc 暂停，E 互动，F 摸猫，B 背包，T 天气与作息，Q 海图，M 声音，O 键环绕，C 键跟拍，P 键保存画面，H 键回到栈桥。" width="576" height="324"></canvas></main>
+<nav aria-label="场景控制">
+ <button id="orbit" title="缓慢环绕 (O)" aria-label="缓慢环绕" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 9c-3 1-4 2.5-4 4 0 3 4.5 5 10 5s10-2 10-5c0-1.5-1.2-3-4-4M9 15l-3 2 2 3"/><circle cx="12" cy="9" r="4"/></svg></button>
+ <button id="motion" title="暂停或继续 (Esc)" aria-label="暂停或继续" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="playing" d="M8 5v14m8-14v14" stroke-width="3"/><path class="paused" d="M6 4v16l13-8Z"/></svg></button>
+ <button id="closeup" title="WASD 行走 · 跟随镜头 (C)" aria-label="跟随镜头"><svg viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4"/><circle cx="12" cy="9" r="3"/><path d="M7 17c1-5 9-5 10 0"/></svg></button>
+ <button id="home" title="复位 (R)" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
+ <button id="photo" title="保存画面 (P)" aria-label="保存画面"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</nav>
+<script>
+(()=>{
+'use strict';
+/* MOONWAKE */
+})();
+</script>
+</body>
+</html>

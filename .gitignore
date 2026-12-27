@@ -1,0 +1,19 @@
+# Local audio sources and Sound continuation files
+/audio/*.dat
+/audio/*.wav
+
+# Capture outputs and archived builds
+/gallery/*
+!/gallery/Day-and-night.png
+!/gallery/Waiting-room.png
+!/gallery/Workshop.png
+!/gallery/Trading.png
+!/gallery/Album.png
+!/gallery/Walking-eight.gif
+
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

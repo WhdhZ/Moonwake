@@ -1,0 +1,55 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+const {resolve}=require('node:path'),{pathToFileURL}=require('node:url');
+const url=pathToFileURL(resolve(process.argv[2]||'index.html')).href+'#check';
+(async()=>{
+  const b=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const p=await b.newPage({viewport:{width:1440,height:810}});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));
+    p.setDefaultTimeout(5500);
+    const get=()=>p.evaluate(()=>window.inspectGame());
+    const key=async k=>{await p.keyboard.press(k);await p.waitForTimeout(120)};
+    const go=async(x,z)=>{await p.evaluate(([x,z])=>window.visit(x,z),[x,z]);await p.waitForTimeout(190)};
+    const at=async(m)=>{await p.evaluate(m=>window.setTide(m),m);await p.waitForTimeout(100)};
+    const jump=async m=>{await p.locator('button[data-minutes="'+m+'"]').click();await p.waitForTimeout(260)};
+    const shot=name=>p.screenshot({path:resolve(process.env.TEMP,'moonwake-'+name+'.png')});
+    await p.goto(url);await p.waitForTimeout(900);
+    let g=await get();assert(g.clock.open&&g.threads.ready);
+    await go(-358,-7);await key('e');g=await get();assert.equal(g.ledger.vendor,7);
+    await p.waitForTimeout(250);assert.equal((await get()).clock.total,g.clock.total);
+    await key('Escape');await key('t');await shot('daily');
+    const frozen=await get();assert(frozen.timetable);
+    await p.waitForTimeout(300);assert.equal((await get()).clock.total,frozen.clock.total);
+    await jump(750);g=await get();
+    assert(!g.clock.open&&g.clock.day===2&&g.clock.rain>.45);
+    assert(!g.folk[3].active&&g.folk[2].active&&!g.folk.slice(6).some(n=>n.active));
+    await key('e');g=await get();assert(!g.ledger&&g.timetable,'closed in daylight');
+    await key('Escape');await key('q');assert((await get()).chartOpen);await key('Escape');
+    await go(-360,-65);
+    await p.keyboard.down('d');await p.waitForTimeout(300);await p.keyboard.up('d');
+    assert((await get()).hero.x> -355,'daytime stall floor is walkable');
+    await go(-360,-65);await at(1078);
+    await p.waitForFunction(()=>window.inspectGame().clock.open);
+    g=await get();
+    for(const a of [g.hero,g.cat])assert(a.x< -396||a.x> -324||a.z< -82||a.z> -43,'awning spawn clearance');
+    assert(g.folk.slice(6).every(n=>n.active));
+    await go(-358,-7);await key('e');assert((await get()).ledger);await key('Escape');
+    await at(1438);await p.waitForFunction(()=>!window.inspectGame().clock.open);
+    g=await get();assert.equal(g.clock.day,2);assert(g.folk[3].active&&!g.folk[0].active);
+    await at(305);g=await get();assert(g.folk[2].active&&!g.folk[0].active);
+    await at(610);g=await get();assert(g.folk[0].active&&!g.folk[3].active);
+    await at(1450);assert((await get()).clock.weather===1);
+    await at(1650);assert((await get()).clock.fog>.9);
+    await at(2190);assert((await get()).clock.rain>0);
+    await at(2730);assert((await get()).clock.rain===1);
+    await go(56,18);await key('e');assert.equal((await get()).room,'station');
+    await key('t');await jump(540);g=await get();assert.equal(g.room,'station');assert(!g.clock.open);
+    await key('h');await p.keyboard.down('ArrowRight');await p.waitForTimeout(550);await p.keyboard.up('ArrowRight');
+    assert((await get()).threads.lastCompleted>2);
+    await key('t');await jump(1170);await p.reload();g=await get();assert(g.clock.open&&g.clock.day>=3);
+    await key('Escape');const before=(await get()).clock.total;await p.waitForTimeout(450);
+    assert.equal((await get()).clock.total,before);await key('Escape');
+    assert.deepEqual(errors,[]);
+    console.log('Clock, calendar, all weathers, shifts, market boundaries, protected spawn, indoor wait, pause, workers and reload OK');
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

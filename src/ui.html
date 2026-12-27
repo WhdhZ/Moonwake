@@ -1,0 +1,83 @@
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;--cream:#fff2cc;--gold:#ffd06f;--sea:#8ce4e0;--ink:#101b35;color:var(--cream)}
+#hud *{box-sizing:border-box}
+[hidden]{display:none!important}
+#hud button{display:flex;align-items:center;justify-content:center;pointer-events:auto;color:inherit;font:inherit;cursor:pointer}
+#hud button:hover,#hud button:focus-visible{color:#ffe199;outline:1px solid #ffd478;background-color:#253a52}
+#hud button:active{transform:translateY(1px)}
+#hud kbd{color:#ffdfa1;padding:1px 5px;font:600 12px/18px Consolas,monospace;border:1px solid #aa9569;box-shadow:0 1px #96754a;background:#253149;border-radius:4px;white-space:nowrap}
+.panel{background:linear-gradient(165deg,#182945fa,#0c162ef5);box-shadow:0 0 0 2px #0c1429,0 4px 0 #080f2390,0 9px 24px #03102155;border:1px solid #b59054;border-radius:6px}
+#status,#actions,#help,#hint,#notice{position:absolute;display:flex;align-items:center;gap:10px}
+#status{top:20px;left:20px;padding:8px 13px 8px 11px;gap:11px;height:49px}
+#district{font:700 17px/20px "SimSun",serif;letter-spacing:3px}
+#task{font-size:11px;line-height:16px;color:#f5d99d;white-space:nowrap}
+#moonBadge{width:26px;height:26px;image-rendering:pixelated;flex:none}
+#actions{top:20px;right:20px;padding:4px;gap:3px}
+#actions button{width:auto;gap:7px;height:34px;padding:0 9px}
+#audio[aria-pressed=false] .on,#audio[aria-pressed=true] .off{display:none}
+#audio[aria-pressed=false]{opacity:.65}
+#tally{font:700 14px/1 Consolas,monospace;color:#ffe0a3;border-right:1px solid #f6da912e;padding:3px 13px 3px 10px;display:flex;gap:6px;align-items:center}
+#tally svg{color:#ffcc65;width:15px;fill:#ffe087}
+#help{left:50%;transform:translateX(-50%);bottom:20px;white-space:nowrap;gap:7px;background:#0b152de8;transition:opacity .4s;border:1px solid #85c6df52;padding:8px 13px;border-radius:6px;font-size:12px}
+#hud #hint{width:auto;height:auto}#hint,#notice{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;letter-spacing:1px;bottom:28px;pointer-events:auto;cursor:pointer;padding:9px 17px}
+#notice{top:16%;bottom:auto;color:#ffdf94;pointer-events:none;background:#12233df2}
+#talk{pointer-events:auto;cursor:pointer;position:absolute;left:50%;transform:translateX(-50%);bottom:6%;width:min(610px,91%);padding:19px 24px;display:flex;gap:17px;align-items:center}
+#face{position:relative;flex:none;width:71px;height:86px;background:#213859;border:1px solid #ab956d;border-radius:4px;image-rendering:pixelated}
+#talk b{font-size:16px;letter-spacing:2px;color:var(--gold)}
+#talk p{font-size:15px;line-height:1.7;margin:6px 0}
+#more{color:var(--gold);text-align:right;font-size:12px}
+#talk>div{flex:1}
+#chartShade,#rest{position:absolute;pointer-events:auto;inset:0;display:grid;place-items:center;background:#030d2190;backdrop-filter:blur(3px)}
+#chart{width:min(760px,94vw);max-height:95vh;overflow:auto;padding:17px 21px;border:2px solid #c5a46d}
+#chart header{display:flex;align-items:center;justify-content:space-between;font:700 21px SimSun,serif;color:#ffe8ad;letter-spacing:3px}
+#chart button{width:30px;height:30px;font:18px Consolas}
+#seaMap{width:100%;height:auto;border:1px solid #658c99;border-radius:3px;cursor:default;margin:12px 0;image-rendering:auto}
+#missions{display:grid;gap:7px;color:#eedfbe;font-size:14px}
+#missions div{display:flex;gap:10px;align-items:center}
+#missions strong{color:var(--gold);font-weight:600;white-space:nowrap}
+#missions .done,#missions .done strong{color:var(--sea)}
+#chart footer{padding-top:12px;margin-top:15px;border-top:1px solid #eed19540;color:#abc5db;line-height:1.9;font-size:12px}
+#rest{pointer-events:none;backdrop-filter:none;background:transparent;align-items:start;padding-top:13vh}#rest button{width:auto;height:auto;padding:18px 26px;gap:10px}
+#fishing{position:absolute;top:23%;left:50%;transform:translateX(-50%);width:min(90%,350px);padding:13px 19px;text-align:center;font-size:14px}
+#lane{height:14px;border-radius:2px;background:#091526;position:relative;margin:9px 0 6px;border:1px solid #748198}
+#lane i{position:absolute;height:100%;background:#55cdb3;left:34%;width:32%;top:0}
+#needle{position:absolute;top:-4px;height:20px;width:4px;background:#ffdc8c;box-shadow:0 0 3px #271402}
+nav{z-index:2;right:14px;bottom:14px}
+body.inPanel nav{display:none}
+@media(max-width:800px){#help{bottom:66px}#status{left:11px;top:12px}#actions{right:11px;top:12px}#hint{bottom:65px}}
+@media(max-width:520px){#status{padding:6px 8px;gap:4px;height:44px}#district{font-size:14px}#task{font-size:10px}#moonBadge{width:20px;height:20px}#actions button{padding:0 5px}#actions kbd,#tally svg,#help{display:none}#tally{padding:3px 6px}#talk{padding:14px 14px;gap:10px}#talk p{font-size:13px}#face{width:54px;height:66px}#missions{font-size:13px}#chart{padding:12px}}
+</style>
+<div id="hud">
+  <div id="status" class="panel">
+    <svg id="moonBadge" viewBox="0 0 24 24" shape-rendering="crispEdges" style="fill:#ffd070;stroke:none"><path d="M10 2h4v2h-3v2H9v8h2v2h2v1h6v-2h2v2h-1v2h-3v2H7v-2H5v-2H3v-3H2V8h2V5h3V3h3z"/><path fill="#fff1a2" d="M17 4h2v3h3v2h-3v3h-2V9h-3V7h3z"/></svg>
+    <div><div id="district">月汐渡口</div><div id="task">去见乔船长</div></div>
+  </div>
+  <div id="actions" class="panel">
+    <button id="bagKey" aria-label="背包" title="打开背包 (B)"><img alt="" id="goldIcon"><span id="purse"></span> 背包<kbd>B</kbd></button>
+    <span id="tally"><svg viewBox="0 0 16 20"><path d="M8 1 14 10 8 19 2 10Z"/></svg><span id="count">0 / 3</span></span>
+    <button id="mapKey" title="查看海图与任务 (Q)"><svg viewBox="0 0 24 24"><path d="M2 5 9 3l6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg>海图 <kbd>Q</kbd></button>
+    <button id="audio" title="声音 (M)" aria-label="开关声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  </div>
+  <!-- SHOP -->
+  <div id="help"><kbd>WASD</kbd> 行走　<kbd>Shift</kbd> 跑　<kbd>空格</kbd> 跳跃　<kbd>E</kbd> 互动　<kbd>F</kbd> 摸猫</div>
+  <button id="hint" class="panel" hidden><kbd>E</kbd><span id="hintText"></span></button>
+  <div id="notice" class="panel" role="status" hidden></div>
+  <div id="talk" class="panel" hidden><canvas id="face" width="33" height="40"></canvas><div><b id="speaker"></b><p id="line"></p><div id="more">继续 ▸</div></div></div>
+  <div id="fishing" class="panel" hidden>鱼漂进入青色区域时按 <kbd>E</kbd> 收竿<div id="lane"><i></i><b id="needle"></b></div><small>按 Esc 收起鱼竿</small></div>
+  <div id="rest" hidden><button class="panel" id="resume">已暂停　<kbd>Esc</kbd> 继续</button></div>
+  <div id="chartShade" hidden><section id="chart" class="panel">
+    <header>月汐海图 <button id="closeChart" aria-label="关闭海图">×</button></header>
+    <canvas id="seaMap" width="1180" height="428" aria-label="三岛海图"></canvas>
+    <div id="missions"></div>
+    <footer>黄色箭头是你，白色菱形是月贝，橙色方灯是花灯。按 T 查看作息和开市时间，按 R 恢复视角。<br>
+    WASD 移动　Shift 奔跑　空格 跳跃　E 互动或挥手　F 唤猫轻抚　B 背包　Esc 暂停或返回<br>
+    拖动旋转　滚轮缩放　C 跟拍　O 环绕　H 返回渡口　P 截图　M 声音　Q 海图</footer>
+  </section></div>
+</div>
+<style>
+#routes{position:fixed;left:50%;bottom:5%;transform:translateX(-50%);padding:15px;text-align:center}
+#routes b{display:block;color:#ffdc92;letter-spacing:3px;margin-bottom:12px}
+#routes button{display:inline-block;width:auto;border:1px solid #978154;padding:5px 14px;margin:2px;color:#ffe7b0;background:#182b47}
+#routes button:hover{background:#304663}
+</style>
+<div id="routes" class="panel" hidden><b>夜航船　·　选择目的地</b><button id="port0"></button><button id="port1"></button><button id="stay">Esc　留在岸上</button></div>

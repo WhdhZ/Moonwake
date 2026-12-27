@@ -1,0 +1,36 @@
+<style>
+#hud #clockKey{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:auto;height:47px;padding:6px 12px;gap:9px}
+#clockTime{font:700 19px/1 Consolas,monospace;color:var(--gold)}
+#seasonText{font-size:13px;white-space:nowrap}
+#skyEmblem{display:flex}
+#clockKey svg,#waitTimes svg{width:26px;height:26px;stroke:none}
+#dayShade{position:absolute;inset:0;display:grid;place-items:center;background:#050f23a3;backdrop-filter:blur(3px);pointer-events:auto}
+#almanac{width:min(94vw,684px);max-height:94vh;overflow:auto;padding:19px 22px;font-size:14px}
+#almanac header,#bazaarHours{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#almanac header{font:700 21px SimSun,serif}
+#dayTitle{margin-left:auto;font:15px Consolas,monospace;color:var(--gold)}
+#almanac #shutTimes{font-size:20px;width:27px;height:27px}
+#dayStrip{height:9px;position:relative;margin:21px 3px 22px;background:linear-gradient(to right,#192958,#44478a 18%,#f89c73 25%,#8ad8f7 34%,#f3f8ae 50%,#8ad8f7 65%,#ff9262 75%,#583f83 83%,#182956)}
+#dayStrip:after{position:absolute;content:"";top:-4px;left:var(--now);width:5px;height:17px;background:#fff5c8;outline:2px solid #101729}
+#waitTimes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0 17px}
+#hud #waitTimes button{display:grid;grid-template-columns:auto auto;gap:5px 9px;border:1px solid #47566f;background:#243756;padding:10px 5px;width:auto;height:auto;font-size:13px}
+#hud #waitTimes button:hover,#hud #waitTimes button:focus-visible{border-color:#ffce70;background:#504034;color:#fff1d0}
+#waitTimes svg{grid-row:span 2}
+#waitTimes span{color:#b3d2eb;font-size:12px}
+#bazaarHours{padding:10px 0 12px;color:#ffdd92;border-top:1px solid #716048}
+#roster{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 20px}
+#roster div{display:flex;align-items:baseline;gap:6px}
+#roster b{margin-left:auto;font-weight:400;color:var(--sea);font-size:13px}
+#roster small,#roster .off,#roster .off b{color:#9cb1ce}
+#almanac footer{border-top:1px solid #716048;padding-top:11px;color:#b6cce1;font-size:13px;margin-top:15px}
+@media(max-width:940px){#hud #clockKey{top:74px;left:20px;height:35px;transform:none;padding:4px 9px}#clockTime{font-size:16px}#hud #buff{top:116px}}
+@media(max-width:625px){#almanac{padding:14px}#roster{grid-template-columns:1fr}#waitTimes{grid-template-columns:1fr 1fr}#almanac header{font-size:16px}#dayTitle{font-size:12px}#hud #clockKey{left:11px;top:65px}#notice{white-space:normal;max-width:90%;width:max-content;top:20%}}
+</style>
+<button class="panel" id="clockKey" aria-label="时间、天气和作息"><span id="skyEmblem"></span><b id="clockTime"></b><span id="seasonText"></span><kbd>T</kbd></button>
+<div id="dayShade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="timeHead" id="almanac">
+<header><span id="timeHead">渡口日历</span><span id="dayTitle"></span><button id="shutTimes" aria-label="关闭日历">×</button></header>
+<div id="dayStrip"></div>选择时段，等到那时<div id="waitTimes"></div>
+<div id="bazaarHours"><b>枫灯夜市</b><span id="marketState"></span></div>
+<div id="roster"></div>
+<footer>现实 8 分钟等于岛上一天。等候时猫会留在你身边。按 T 或 Esc 返回。</footer>
+</section></div>

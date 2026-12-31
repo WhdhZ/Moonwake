@@ -144,7 +144,7 @@ function showItems(note=''){
     button.onclick=()=>{ledger.id=id;ledger.quantity=1;showItems()};grid.append(button);
   }
   if(!list.length)grid.innerHTML='<div class="empty">'+(mode==='sell'?'还没有可以卖的东西。':'暂时没有物品。')+'<br>去晚霞钓台找松伯吧。</div>';
-  ui('shopNote').textContent=note||(mode==='album'?(fishKinds()===4?'四种鱼都已记录，集齐奖励已发放。':'每钓上一种新鱼，鱼谱就会点亮。集齐四种鱼奖励 36 金币。'):mode==='sell'?'选中物品后可调整数量。成交后金币会直接进入钱袋。':shop?shop.line:'夜市 18:00 至午夜营业。靠近摊主按 E 买卖，按 T 可等候。');
+  ui('shopNote').textContent=inputHint(note||(mode==='album'?(fishKinds()===4?'四种鱼都已记录，集齐奖励已发放。':'每钓上一种新鱼，鱼谱就会点亮。集齐四种鱼奖励 36 金币。'):mode==='sell'?'选中物品后可调整数量。成交后金币会直接进入钱袋。':shop?shop.line:'夜市 18:00 至午夜营业。靠近摊主按 E 买卖，按 T 可等候。'));
   ui('shopNote').className=note?'good':'';
   describeItem();
 }

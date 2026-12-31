@@ -9,10 +9,17 @@ nightTerrain=[...terrain,marketStands];
 for(const block of nightTerrain)partition(block);
 let zoom=1.1,panX=0,panY=0,followPair=false;
 const renderMode=location.hash==='#render';
+const touchMode=!renderMode&&matchMedia('(pointer: coarse), (any-pointer: coarse) and (max-width: 1024px)').matches;
 function resize(){
   const ratio=renderMode?16/9:innerWidth/max(1,innerHeight);
   W=round(ratio>=16/9?min(1024,405*ratio):clamp(575*ratio,510,720));
-  H=round(clamp(W/ratio,405,1040));N=W*H;
+  H=round(clamp(W/ratio,405,1040));
+  if(touchMode){
+    // Fit tall phones without letterboxing or paying for a tablet-sized buffer.
+    W=round(min(W,Math.sqrt(336000*ratio),1040*ratio));
+    H=round(W/ratio);
+  }
+  N=W*H;
   canvas.width=W;canvas.height=H;
   const s=min(innerWidth/W,innerHeight/H);
   canvas.style.width=W*s+'px';canvas.style.height=H*s+'px';
@@ -60,11 +67,12 @@ function camera(parallel=false){
   const relight=preparedLight!==lightVersion;
   preparedLight=lightVersion;preparedSky=skyVersion;
   if(room){lastView=undefined;roomCamera();return}
-  const base=min(W/548,H/310);
+  const vertical=touchMode&&H>W;
+  const base=min(W/548,H/310)*(vertical?min(1.65,H/W):1);
   scale=(sailing?.92:zoom)*base;
   const x=lerp(hero.x,cat.x,.14),z=lerp(hero.z,cat.z,.14);
   ox=round(W*(followPair?.5:.455)-(x*ca-z*sa)*scale+panX);
-  oy=round(H*(followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
+  oy=round(H*(vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
   // Avoid allocating/repainting the padded walking cache during short
   // gaps in a drag. A subpixel change that rounds away needs no repaint.
   const same=!relight&&lastView===yaw&&lastTilt===tilt&&lastScale===scale;
@@ -159,7 +167,7 @@ if(renderMode){
 }else{
   const byID=id=>document.getElementById(id),nav=document.querySelector('nav');
   const pointers=new Map(),keys=new Set(),taps=new Set();
-  const clearKeys=()=>{keys.clear();taps.clear()};
+  const clearKeys=()=>{keys.clear();taps.clear();neutral()};
   const held=k=>keys.has(k)||taps.has(k);
   let time=0,last=performance.now(),paused=false,orbiting=false,dirty=false;
   let hiddenTimer,previousTap=0,pressTime=0,distance=0;
@@ -255,6 +263,7 @@ if(renderMode){
   byID('motion').onclick=()=>setPaused(!paused);
   byID('orbit').onclick=()=>{setOrbit(!orbiting);if(orbiting)setPaused(false)};
   byID('home').onclick=reset;byID('photo').onclick=save;byID('closeup').onclick=portrait;
+  /* TOUCH INPUT */
   nav.addEventListener('pointermove',controls);
   nav.addEventListener('click',e=>{if(e.detail)document.activeElement.blur();controls()});
   canvas.addEventListener('pointerdown',e=>{
@@ -273,6 +282,7 @@ if(renderMode){
     }else{
       pointers.set(e.pointerId,p);
       if(e.shiftKey||e.buttons===2){followPair=false;panX+=dx;panY+=dy;clampPan();dirty=true}
+      else if(e.pointerType==='touch')turn(-dx*5.6/W/zoom,dy*2.1/H/zoom);
       else turn(-dx*.008/zoom,dy*.005/zoom);
     }
   });
@@ -341,12 +351,13 @@ if(renderMode){
     if(k==='p')save();
   });
   window.addEventListener('keyup',e=>keys.delete(keyName(e)));
-  const release=()=>{clearKeys();hero.vx=hero.vz=0;last=performance.now()};
+  const release=()=>{clearKeys();pointers.clear();hero.vx=hero.vz=0;last=performance.now()};
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
-  window.addEventListener('resize',()=>{panX=panY=0;resize();draw(time)});
+  window.addEventListener('resize',()=>{neutral();pointers.clear();panX=panY=0;resize();draw(time)});
   function loop(now){
     requestAnimationFrame(loop);
+    refreshPad();
     if(chartOpen||ledger||timetable){last=now;return}
     const elapsed=now-last;
     if(elapsed<1000/32&&!dirty&&!keys.size&&!taps.size&&!orbiting)return;
@@ -364,7 +375,7 @@ if(renderMode){
     if(paused&&!dirty)return;
     if(!paused){
       const x=hero.x,z=hero.z,cx=cat.x,cz=cat.z;
-      tickGame(dt,time,held('d')-held('a'),held('s')-held('w'),held('shift'));
+      tickGame(dt,time,held('d')-held('a')+pad.x,held('s')-held('w')+pad.y,held('shift')||pad.run);
       if(dt>0)taps.clear();
       if((!room||followPair||zoom>1.1)&&(x!==hero.x||z!==hero.z||cx!==cat.x||cz!==cat.z))dirty=true;
     }
@@ -378,7 +389,7 @@ if(renderMode){
   }
   setTimeout(()=>projectionPool.start(view=>useProjection(view,time),()=>{lastView=undefined;dirty=true}),300);
   if(location.hash==='#check'){
-    window.inspectGame=()=>({threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
+    window.inspectGame=()=>({yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
     window.visit=(x,z)=>{clearKeys();respawn();hero.x=x;hero.z=z;cat.x=x+13;cat.z=z+2;hasWalked=true;dirty=true;syncUI()};
   }
   requestAnimationFrame(loop);

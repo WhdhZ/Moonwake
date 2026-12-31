@@ -1,6 +1,6 @@
 # 月汐渡口 · Moonwake
 
-**群岛篇 2.0**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/releases/latest/download/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
+**群岛篇 2.0**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/raw/refs/heads/main/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
 
 带着三花猫在三座海岛间散步。白天去晚霞钓台借一根鱼竿，傍晚到枫灯夜市卖鱼。等花岬的灯塔亮起来，就能和猫一起搭上夜航船。
 
@@ -8,7 +8,11 @@
 
 ## 从渡口出发
 
-用电脑浏览器打开[月汐渡口](https://whdhz.github.io/Moonwake/)就能开始游戏，无需登录。按 **WASD** 走动，拖动鼠标转动镜头，按 **E** 互动。首次按键或点击后开启声音。
+用手机或电脑浏览器打开[月汐渡口](https://whdhz.github.io/Moonwake/)就能开始游戏，无需登录。首次按键或触碰画面后开启声音。
+
+**手机横竖屏都能玩**，横屏能看到更宽的海面。左手拖摇杆走动，推到底奔跑。右手滑动画面转动镜头，双指捏合缩放，双击复位。靠近居民或物品点「互动」，点对话框继续。钓鱼时等游标进入青色区域，再点「收竿」。右上角可暂停，左上角的时钟可查看居民作息。
+
+**电脑**按 **WASD** 走动，拖动鼠标转动镜头，按 **E** 互动。
 
 想离线游玩，可以下载上方的 HTML 文件并双击打开，或下载仓库后打开 [index.html](index.html)。在线版和离线版的存档相互独立。
 
@@ -65,6 +69,7 @@ npm ci --prefix ply
 node build.mjs
 node ply/isles/check.cjs
 node ply/perf/input.cjs
+node ply/mobile.cjs
 ```
 
 默认构建同时生成 `index.html` 和 `Moonwake-Isles.html`。运行 `node build.mjs --classic` 重建昼夜天气版，`node build.mjs --ply` 重建初版对比文件。

@@ -14,11 +14,11 @@ const read=f=>{
   return perf?perf.performanceHooks(f,s):s;
 };
 const js=['stack','fast','solar','raster','bay','harbor','station','garden','boat','islands','keepers','walk','weather','climate','almanac','audio','people','routines','ferry','rooms','trade','game','parallel','scene']
-  .map(f=>read(f+'.js')).join('\n');
+  .map(f=>read(f+'.js')).join('\n').replace('/* TOUCH INPUT */',()=>read('mobile.js'));
 const tracks=Object.fromEntries(['score','sea','foley','cat','horn','rain'].map(k=>[k,readFileSync(here+'audio/'+k+'.mp3').toString('base64')]));
 const wasm=readFileSync(here+(perf?'ply/perf/renderer.wasm':'src/accelerate.wasm')).toString('base64');
 const worker=perf?perf.frameWorker(read,wasm):[read('stack.js').split('class Stack')[0],read('fast.js'),read('solar.js'),read('raster.js'),read('terrain-worker.js')].join('\n').replace('/* WASM */',()=>wasm);
-const bundle=read('page.html').replace('<script>',()=>read('ui.html').replace('<!-- SHOP -->',()=>read('shop.html')+read('time.html'))+'<script>').replace('/* MOONWAKE */',()=>js.replace('/* WASM */',()=>wasm).replace('/* WORKER */""',()=>JSON.stringify(worker)).replace('/* TRACKS */{}',()=>JSON.stringify(tracks)));
+const bundle=read('page.html').replace('<script>',()=>read('ui.html').concat(read('mobile.html')).replace('<!-- SHOP -->',()=>read('shop.html')+read('time.html'))+'<script>').replace('/* MOONWAKE */',()=>js.replace('/* WASM */',()=>wasm).replace('/* WORKER */""',()=>JSON.stringify(worker)).replace('/* TRACKS */{}',()=>JSON.stringify(tracks)));
 if(reference)mkdirSync(here+'gallery',{recursive:true});
 const output=reference?'gallery/Isles-pre-perf.html':isles?'Moonwake-Isles.html':ply?'Moonwake-Ply2D.html':'Moonwake-Classic.html';
 writeFileSync(here+output,bundle);

@@ -46,8 +46,15 @@ function nearTarget(){
     return {type:'hours',name:'夜市 18:00 开张 · 查看日历'};
   return focus;
 }
+function inputHint(text){
+  if(!touchMode)return text;
+  return text.replaceAll('按住 Shift','把摇杆推到底').replaceAll('按 E 收竿','点「收竿」')
+    .replaceAll('按 E 互动','点「互动」').replaceAll('按 E ','点「互动」')
+    .replaceAll('按 Q 看海图','点右上角海图').replaceAll('按 T ','点时钟')
+    .replaceAll('按 B 查看背包','点右上角背包查看').replaceAll('按 B ','点背包').replaceAll('按 F ','点「唤猫」');
+}
 function toast(message,ms=2400){
-  clearTimeout(noticeTimer);ui('notice').textContent=message;ui('notice').hidden=false;
+  clearTimeout(noticeTimer);ui('notice').textContent=inputHint(message);ui('notice').hidden=false;
   noticeTimer=setTimeout(()=>ui('notice').hidden=true,ms);
 }
 function syncUI(){
@@ -85,8 +92,8 @@ function nextLine(){
     const callback=dialogue.after;dialogue=null;ui('talk').hidden=true;
     if(callback)callback();syncUI();return;
   }
-  ui('line').textContent=dialogue.lines.shift();
-  ui('more').textContent=dialogue.lines.length?'E　继续 ▸':'E　知道了 ◆';
+  ui('line').textContent=inputHint(dialogue.lines.shift());
+  ui('more').textContent=(touchMode?'点击':'E　')+(dialogue.lines.length?'继续 ▸':'知道了 ◆');
   syncUI();
 }
 function greet(n){

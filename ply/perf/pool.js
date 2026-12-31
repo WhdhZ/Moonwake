@@ -65,7 +65,8 @@ const projectionPool=(()=>{
     try{
       const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       const cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory||4;
-      const count=mem<4?1:cores>=10&&mem>=8?4:cores>=6?3:2;
+      // Each worker owns a Wasm heap and a copy of both terrain sets.
+      const count=mem<4?1:touchMode?2:cores>=10&&mem>=8?4:cores>=6?3:2;
       for(let i=0;i<count;i++){
         const worker=new Worker(url),slot={worker,job:null};
         workers.push(slot);

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080f26">
 <title>月汐渡口 · Moonwake · Ply2D 群岛篇</title>
 <style>
@@ -211,6 +211,63 @@ body.inPanel nav{display:none}
 #routes button:hover{background:#304663}
 </style>
 <div id="routes" class="panel" hidden><b>夜航船　·　选择目的地</b><button id="port0"></button><button id="port1"></button><button id="stay">Esc　留在岸上</button></div>
+<style>
+#touchPad{display:none}
+.touch{--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--t:max(9px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom));-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.touch button,.touch #talk{touch-action:manipulation}
+.touch #touchPad{display:block;position:fixed;inset:0;pointer-events:none}
+.touch #touchPad button,.touch #stick{pointer-events:auto;position:absolute;touch-action:none;border-radius:50%;background:#101e38bd;border:1.5px solid #ffdb97b0;box-shadow:0 2px 0 #061329aa,inset 0 0 0 3px #14213970;color:#ffe9b8;font:bold 13px sans-serif}
+.touch #stick{width:clamp(108px,30vmin,142px);aspect-ratio:1;left:calc(var(--l) + 9px);bottom:calc(var(--b) + 7px);background:#0a183662;border-color:#ffedc66b;display:grid;place-items:center}
+#stick svg{position:absolute;width:95%;height:95%;stroke:none;fill:#ffe8b999}
+#stick i{width:43%;aspect-ratio:1;background:radial-gradient(circle at 40% 30%,#ffe5a8,#e8a343);border-radius:50%;box-shadow:0 0 0 2px #3b2b25ba,0 3px 9px #091025a0;border:2px solid #ffe9af;opacity:.85}
+#stick.run{border-color:#ffe6a6;box-shadow:0 0 12px #ffc77266}
+#touchPad #usePad{width:70px;height:70px;bottom:calc(var(--b) + 10px);right:calc(var(--r) + 10px);font-size:16px;background:#263857e6;border:2px solid #ffd281}
+#touchPad #jumpPad{bottom:calc(var(--b) + 88px);right:var(--r);width:49px;height:49px}
+#touchPad #petPad{bottom:var(--b);right:calc(var(--r) + 88px);width:49px;height:49px}
+#touchPad #pausePad{top:calc(var(--t) + 51px);right:var(--r);display:grid;place-items:center;width:40px;height:40px}
+.touch #touchPad button:active{background:#97612c;transform:scale(.95)}
+.touch.inPanel #touchPad,.touch.inPanel nav,.touch #help,.touch kbd,.touch #tally,.touch #hud #plySwitch,.touch nav,.touch #motion{display:none}
+.touch.resting:not(.inPanel) nav{display:flex;opacity:1;pointer-events:auto;bottom:var(--b);left:50%;transform:translateX(-50%);right:auto}
+.touch.resting #hud #plySwitch{display:flex;right:var(--r);left:auto;top:calc(var(--t) + 52px);bottom:auto;height:40px}
+.touch #rest{align-items:center;padding:0}
+.touch #status,.touch #actions{top:var(--t);height:44px}
+.touch #status{left:var(--l);padding:4px 7px;gap:4px}
+.touch #district{font-size:14px}
+.touch #actions{right:var(--r);padding:1px;gap:0}
+.touch #actions button{height:42px;padding:0 6px;gap:3px;min-width:40px}
+.touch #hud #clockKey{top:calc(var(--t) + 51px);left:var(--l);transform:none;height:39px;padding:4px 8px;gap:6px}
+.touch #clockTime{font-size:15px}
+.touch #seasonText{font-size:11px}
+.touch #hud #buff{top:calc(var(--t) + 95px);left:var(--l)}
+.touch #hud #hint,.touch #notice{max-width:86vw;width:max-content;white-space:normal;text-align:center;letter-spacing:0;font-size:13px;padding:8px 11px}
+.touch #hud #hint{bottom:calc(var(--b) + 23px)}
+.touch #notice{top:calc(var(--t) + 99px)}
+.touch #talk,.touch #routes{bottom:var(--b);width:min(90vw,560px)}
+.touch #routes button{height:44px;padding:4px 9px}
+.touch #fishing{top:32%}
+.touch #hud #hint:active{transform:translateX(-50%)}
+.touch #hud :is(#shutTimes,#closeShop,#closeChart){width:42px;height:42px}
+.touch :is(#journal,#almanac,#chart){max-height:calc(100dvh - var(--t) - var(--b));overscroll-behavior:contain}
+.touch :is(#dayShade,#ledger,#chartShade){z-index:4;padding:var(--t) var(--r) var(--b) var(--l)}
+.touch #hud :is(#journal,#almanac,#chart){max-width:calc(100vw - var(--l) - var(--r))}
+@media(max-width:590px){
+.touch #hud #hint{bottom:calc(var(--b) + 151px)}
+.touch #moonBadge{display:none}
+.touch #task{max-width:29vw;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:369px){.touch #mapKey svg,.touch #goldIcon{display:none}}
+@media(max-height:460px){
+.touch #seasonText{display:none}
+.touch #notice{top:var(--t);max-width:38vw;z-index:2}
+.touch #talk{padding:10px 14px}
+.touch #talk p{font-size:13px}
+}
+</style>
+<div id="touchPad" aria-label="触屏控制">
+ <div id="stick" role="group" aria-label="方向摇杆，推到底奔跑"><svg viewBox="0 0 100 100"><path d="M45 9l5-5 5 5zM45 91l5 5 5-5zM9 45l-5 5 5 5zM91 45l5 5-5 5z"/></svg><i></i></div>
+ <button id="usePad">互动</button><button id="jumpPad">跳跃</button><button id="petPad">唤猫</button>
+ <button id="pausePad" aria-label="暂停或返回"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+</div>
 <script>
 (()=>{
 'use strict';
@@ -4217,7 +4274,7 @@ function showItems(note=''){
     button.onclick=()=>{ledger.id=id;ledger.quantity=1;showItems()};grid.append(button);
   }
   if(!list.length)grid.innerHTML='<div class="empty">'+(mode==='sell'?'还没有可以卖的东西。':'暂时没有物品。')+'<br>去晚霞钓台找松伯吧。</div>';
-  ui('shopNote').textContent=note||(mode==='album'?(fishKinds()===4?'四种鱼都已记录，集齐奖励已发放。':'每钓上一种新鱼，鱼谱就会点亮。集齐四种鱼奖励 36 金币。'):mode==='sell'?'选中物品后可调整数量。成交后金币会直接进入钱袋。':shop?shop.line:'夜市 18:00 至午夜营业。靠近摊主按 E 买卖，按 T 可等候。');
+  ui('shopNote').textContent=inputHint(note||(mode==='album'?(fishKinds()===4?'四种鱼都已记录，集齐奖励已发放。':'每钓上一种新鱼，鱼谱就会点亮。集齐四种鱼奖励 36 金币。'):mode==='sell'?'选中物品后可调整数量。成交后金币会直接进入钱袋。':shop?shop.line:'夜市 18:00 至午夜营业。靠近摊主按 E 买卖，按 T 可等候。'));
   ui('shopNote').className=note?'good':'';
   describeItem();
 }
@@ -4321,8 +4378,15 @@ function nearTarget(){
     return {type:'hours',name:'夜市 18:00 开张 · 查看日历'};
   return focus;
 }
+function inputHint(text){
+  if(!touchMode)return text;
+  return text.replaceAll('按住 Shift','把摇杆推到底').replaceAll('按 E 收竿','点「收竿」')
+    .replaceAll('按 E 互动','点「互动」').replaceAll('按 E ','点「互动」')
+    .replaceAll('按 Q 看海图','点右上角海图').replaceAll('按 T ','点时钟')
+    .replaceAll('按 B 查看背包','点右上角背包查看').replaceAll('按 B ','点背包').replaceAll('按 F ','点「唤猫」');
+}
 function toast(message,ms=2400){
-  clearTimeout(noticeTimer);ui('notice').textContent=message;ui('notice').hidden=false;
+  clearTimeout(noticeTimer);ui('notice').textContent=inputHint(message);ui('notice').hidden=false;
   noticeTimer=setTimeout(()=>ui('notice').hidden=true,ms);
 }
 function syncUI(){
@@ -4360,8 +4424,8 @@ function nextLine(){
     const callback=dialogue.after;dialogue=null;ui('talk').hidden=true;
     if(callback)callback();syncUI();return;
   }
-  ui('line').textContent=dialogue.lines.shift();
-  ui('more').textContent=dialogue.lines.length?'E　继续 ▸':'E　知道了 ◆';
+  ui('line').textContent=inputHint(dialogue.lines.shift());
+  ui('more').textContent=(touchMode?'点击':'E　')+(dialogue.lines.length?'继续 ▸':'知道了 ◆');
   syncUI();
 }
 function greet(n){
@@ -4697,7 +4761,8 @@ const projectionPool=(()=>{
     try{
       const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       const cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory||4;
-      const count=mem<4?1:cores>=10&&mem>=8?4:cores>=6?3:2;
+      // Each worker owns a Wasm heap and a copy of both terrain sets.
+      const count=mem<4?1:touchMode?2:cores>=10&&mem>=8?4:cores>=6?3:2;
       for(let i=0;i<count;i++){
         const worker=new Worker(url),slot={worker,job:null};
         workers.push(slot);
@@ -4815,10 +4880,17 @@ if(location.search==='?assets'&&location.hash==='#render'){
 }
 let zoom=1.1,panX=0,panY=0,followPair=false;
 const renderMode=location.hash==='#render';
+const touchMode=!renderMode&&matchMedia('(pointer: coarse), (any-pointer: coarse) and (max-width: 1024px)').matches;
 function resize(){
   const ratio=renderMode?16/9:innerWidth/max(1,innerHeight);
   W=round(ratio>=16/9?min(1024,405*ratio):clamp(575*ratio,510,720));
-  H=round(clamp(W/ratio,405,1040));N=W*H;
+  H=round(clamp(W/ratio,405,1040));
+  if(touchMode){
+    // Fit tall phones without letterboxing or paying for a tablet-sized buffer.
+    W=round(min(W,Math.sqrt(336000*ratio),1040*ratio));
+    H=round(W/ratio);
+  }
+  N=W*H;
   canvas.width=W;canvas.height=H;
   const s=min(innerWidth/W,innerHeight/H);
   canvas.style.width=W*s+'px';canvas.style.height=H*s+'px';
@@ -4866,11 +4938,12 @@ function camera(parallel=false){
   const relight=preparedLight!==lightVersion;
   preparedLight=lightVersion;preparedSky=skyVersion;
   if(room){lastView=undefined;roomCamera();return}
-  const base=min(W/548,H/310);
+  const vertical=touchMode&&H>W;
+  const base=min(W/548,H/310)*(vertical?min(1.65,H/W):1);
   scale=(sailing?.92:zoom)*base;
   const x=lerp(hero.x,cat.x,.14),z=lerp(hero.z,cat.z,.14);
   ox=round(W*(followPair?.5:.455)-(x*ca-z*sa)*scale+panX);
-  oy=round(H*(followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
+  oy=round(H*(vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
   // Avoid allocating/repainting the padded walking cache during short
   // gaps in a drag. A subpixel change that rounds away needs no repaint.
   const same=!relight&&lastView===yaw&&lastTilt===tilt&&lastScale===scale;
@@ -4966,7 +5039,7 @@ if(renderMode){
 }else{
   const byID=id=>document.getElementById(id),nav=document.querySelector('nav');
   const pointers=new Map(),keys=new Set(),taps=new Set();
-  const clearKeys=()=>{keys.clear();taps.clear()};
+  const clearKeys=()=>{keys.clear();taps.clear();neutral()};
   const held=k=>keys.has(k)||taps.has(k);
   let time=0,last=performance.now(),paused=false,orbiting=false,dirty=false;
   let hiddenTimer,previousTap=0,pressTime=0,distance=0;
@@ -5074,6 +5147,72 @@ if(renderMode){
 
   byID('orbit').onclick=()=>{setOrbit(!orbiting);if(orbiting)setPaused(false)};
   byID('home').onclick=reset;byID('photo').onclick=save;byID('closeup').onclick=portrait;
+  // A captured thumb is independent of canvas rotation and pinch pointers.
+const pad={x:0,y:0,run:false,id:null};
+const stick=ui('stick'),knob=stick.querySelector('i');
+let centerX,centerY,radius,padMode='';
+function neutral(){
+  if(pad.id===null)return;
+  pad.id=null;pad.x=pad.y=0;pad.run=false;
+  knob.style.transform='';stick.classList.remove('run');
+}
+function steer(e){
+  if(e.pointerId!==pad.id)return;
+  const x=e.clientX-centerX,y=e.clientY-centerY,d=hypot(x,y);
+  const length=min(d,radius),scale=length/max(1,d);
+  const power=clamp((length/radius-.15)/.68)/max(1,d);
+  pad.x=x*power;pad.y=y*power;
+  pad.run=length>radius*(pad.run?.86:.95);
+  knob.style.transform='translate3d('+x*scale+'px,'+y*scale+'px,0)';
+  stick.classList.toggle('run',pad.run);
+}
+function refreshPad(){
+  if(!touchMode)return;
+  const mode=paused?'rest':boarding?'ports':dialogue?'talk':fishGame?'fish':sailing?'boat':'walk';
+  if(mode===padMode)return;
+  padMode=mode;
+  if(mode!=='walk')neutral();
+  document.body.classList.toggle('resting',paused);
+  ui('touchPad').hidden=paused||!!boarding;
+  stick.hidden=ui('petPad').hidden=ui('jumpPad').hidden=mode!=='walk';
+  ui('usePad').hidden=!!dialogue;
+  ui('usePad').textContent=fishGame?'收竿':sailing?'靠岸':'互动';
+  ui('pausePad').innerHTML=dialogue||fishGame?'返回':'<svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>';
+}
+if(touchMode){
+  document.body.classList.add('touch');
+  document.querySelector('#chart footer').textContent='黄色箭头是你，白色菱形是月贝，橙色方灯是花灯。点左上方时钟查看作息。左侧摇杆推到底奔跑，滑动画面转镜，双指缩放，双击复位。点右上方暂停可切换造型、跟拍或拍照。';
+  ui('fishing').firstChild.textContent='鱼漂进入青色区域时点右下角';
+  ui('fishing').querySelector('kbd').remove();
+  ui('fishing').lastElementChild.textContent='点右上角返回可收起鱼竿';
+  ui('stay').textContent='留在岸上';
+  stick.onpointerdown=e=>{
+    if(pad.id!==null)return;
+    const r=stick.getBoundingClientRect();
+    centerX=r.left+r.width/2;centerY=r.top+r.height/2;radius=r.width*.32;
+    pad.id=e.pointerId;stick.setPointerCapture(pad.id);setOrbit(false);steer(e);
+  };
+  stick.onpointermove=steer;
+  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
+    if(pad.id===e.pointerId)neutral();
+  };
+  ui('touchPad').oncontextmenu=e=>e.preventDefault();
+  for(const [id,action] of [
+    ['usePad',()=>{clearKeys();setOrbit(false);interact()}],
+    ['jumpPad',()=>heroAction(' ')],['petPad',()=>heroAction('f')],
+    ['pausePad',()=>dialogue||fishGame?cancelEvent():setPaused(true)]
+  ]){
+    // Secondary fingers may never receive a click on mobile browsers.
+    const activate=()=>{
+      if(paused||boarding||timetable||ledger||chartOpen)return;
+      action();dirty=true;refreshPad();
+    };
+    ui(id).onpointerdown=e=>{e.preventDefault();activate()};
+    ui(id).onclick=e=>{if(!e.detail)activate()};
+  }
+  refreshPad();
+}
+
   nav.addEventListener('pointermove',controls);
   nav.addEventListener('click',e=>{if(e.detail)document.activeElement.blur();controls()});
   canvas.addEventListener('pointerdown',e=>{
@@ -5092,6 +5231,7 @@ if(renderMode){
     }else{
       pointers.set(e.pointerId,p);
       if(e.shiftKey||e.buttons===2){followPair=false;panX+=dx;panY+=dy;clampPan();dirty=true}
+      else if(e.pointerType==='touch')turn(-dx*5.6/W/zoom,dy*2.1/H/zoom);
       else turn(-dx*.008/zoom,dy*.005/zoom);
     }
   });
@@ -5160,13 +5300,14 @@ if(renderMode){
     if(k==='p')save();
   });
   window.addEventListener('keyup',e=>keys.delete(keyName(e)));
-  const release=()=>{clearKeys();hero.vx=hero.vz=0;last=performance.now()};
+  const release=()=>{clearKeys();pointers.clear();hero.vx=hero.vz=0;last=performance.now()};
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
-  window.addEventListener('resize',()=>{panX=panY=0;resize();draw(time)});
+  window.addEventListener('resize',()=>{neutral();pointers.clear();panX=panY=0;resize();draw(time)});
   let backgroundFrames=false;
   function loop(now){
     requestAnimationFrame(loop);
+    refreshPad();
     if(chartOpen||ledger||timetable){if(backgroundFrames){projectionPool.discard();backgroundFrames=false}last=now;return}
     const elapsed=now-last;
     if(elapsed<=0)return;
@@ -5184,7 +5325,7 @@ if(renderMode){
     if(paused&&!dirty)return;
     if(!paused){
       const x=hero.x,z=hero.z,cx=cat.x,cz=cat.z;
-      tickGame(dt,time,held('d')-held('a'),held('s')-held('w'),held('shift'));
+      tickGame(dt,time,held('d')-held('a')+pad.x,held('s')-held('w')+pad.y,held('shift')||pad.run);
       if(dt>0)taps.clear();
       if((!room||followPair||zoom>1.1)&&(x!==hero.x||z!==hero.z||cx!==cat.x||cz!==cat.z))dirty=true;
     }
@@ -5208,7 +5349,7 @@ if(renderMode){
   }
   setTimeout(()=>projectionPool.start(useProjection,()=>{lastView=undefined;dirty=true}),30);
   if(location.hash==='#check'){
-    window.inspectGame=()=>({threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
+    window.inspectGame=()=>({yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
     window.visit=(x,z)=>{clearKeys();respawn();hero.x=x;hero.z=z;cat.x=x+13;cat.z=z+2;hasWalked=true;dirty=true;syncUI()};
   }
   requestAnimationFrame(loop);

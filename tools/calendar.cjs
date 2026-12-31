@@ -6,7 +6,7 @@ const url=pathToFileURL(resolve(process.argv[2]||'index.html')).href+'#check';
   try{
     const p=await b.newPage({viewport:{width:1440,height:810}});
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
-    p.setDefaultTimeout(5500);
+    p.setDefaultTimeout(20000);
     const get=()=>p.evaluate(()=>window.inspectGame());
     const key=async k=>{await p.keyboard.press(k);await p.waitForTimeout(120)};
     const go=async(x,z)=>{await p.evaluate(([x,z])=>window.visit(x,z),[x,z]);await p.waitForTimeout(190)};

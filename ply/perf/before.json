@@ -1,0 +1,144 @@
+{
+  "path": "gallery/Isles-pre-perf.html",
+  "ms": 5080,
+  "chrome": "159.0.8154.113",
+  "info": {
+    "hardware": 16,
+    "mem": 32,
+    "threads": 2
+  },
+  "rows": [
+    {
+      "scene": "port",
+      "frames": 227,
+      "fps": 44.6,
+      "raf": 82.7,
+      "p95": 35.1,
+      "max": 56.6,
+      "slow": 15,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "market",
+      "frames": 254,
+      "fps": 49.9,
+      "raf": 72.7,
+      "p95": 35.7,
+      "max": 113.6,
+      "slow": 16,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "tower",
+      "frames": 276,
+      "fps": 54.3,
+      "raf": 124.7,
+      "p95": 31.6,
+      "max": 66.8,
+      "slow": 11,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "station",
+      "frames": 341,
+      "fps": 66.9,
+      "raf": 66.9,
+      "p95": 17.3,
+      "max": 18.9,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "workshop",
+      "frames": 328,
+      "fps": 64.4,
+      "raf": 64.4,
+      "p95": 18.1,
+      "max": 21,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "rain",
+      "frames": 237,
+      "fps": 46.4,
+      "raf": 58.5,
+      "p95": 30.8,
+      "max": 36.4,
+      "slow": 5,
+      "profile": {},
+      "rain": 1,
+      "workers": 2
+    },
+    {
+      "scene": "ferry",
+      "frames": 211,
+      "fps": 41.4,
+      "raf": 57.5,
+      "p95": 29.6,
+      "max": 35.1,
+      "slow": 2,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "fog",
+      "frames": 255,
+      "fps": 50.2,
+      "raf": 87.8,
+      "p95": 30.9,
+      "max": 42.6,
+      "slow": 7,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "wide",
+      "frames": 292,
+      "fps": 57.5,
+      "raf": 132.2,
+      "p95": 26.6,
+      "max": 50.6,
+      "slow": 2,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "close",
+      "frames": 319,
+      "fps": 62.7,
+      "raf": 93.3,
+      "p95": 25.6,
+      "max": 61.5,
+      "slow": 7,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    },
+    {
+      "scene": "idle",
+      "frames": 146,
+      "fps": 28.7,
+      "raf": 138.9,
+      "p95": 39.5,
+      "max": 43.7,
+      "slow": 110,
+      "profile": {},
+      "rain": 0,
+      "workers": 2
+    }
+  ]
+}

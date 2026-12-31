@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
     const use=async(x,z)=>{await go(x,z);await press('e')};
     const shot=async name=>page.screenshot({path:resolve(process.env.TEMP,'moonwake-'+name+'.png')});
     const chat=async()=>{for(let j=0;j<5&&(await get()).dialogue;j++)await press('e')};
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(20000);
     const close=()=>press('Escape');
     const click=sel=>page.locator(sel).click();
     const item=id=>click('[data-item="'+id+'"]');

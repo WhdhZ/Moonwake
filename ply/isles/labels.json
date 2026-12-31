@@ -1,0 +1,82 @@
+{
+  "Buildings": {
+    "lighthouse": "花岬灯塔",
+    "tea-kiosk": "桂花茶铺",
+    "tide-kiosk": "潮生鱼行",
+    "silk-kiosk": "织灯小铺"
+  },
+  "Residents": {
+    "captain": "乔船长",
+    "apricot": "阿杏",
+    "angler": "松伯",
+    "keeper": "守灯人小葵",
+    "postman": "邮差阿岚",
+    "xiaoman": "小满",
+    "tea-maker": "桂花茶铺掌柜",
+    "fishmonger": "潮生鱼贩",
+    "weaver": "织灯匠"
+  },
+  "Boats": {
+    "trawler": "红篷渔船",
+    "ferry": "青瓦夜航船"
+  },
+  "Harbour": {
+    "bridge": "跨海灯桥",
+    "promenade": "候船长廊",
+    "jetty": "夜航码头",
+    "angling-pier": "晚霞钓台",
+    "cross-deck": "栈桥桥面",
+    "pier-ladder": "铜扶梯",
+    "bollard": "系船桩",
+    "festoon-post": "灯绳立柱",
+    "streetlight": "月牙路灯",
+    "departures": "班次告示牌",
+    "bench": "海风长椅"
+  },
+  "Nature": {
+    "sea-pine": "海风老松",
+    "maple": "灯笺红枫",
+    "blossom": "花笺樱树",
+    "iris": "鸢尾花丛",
+    "calendula": "金盏花丛",
+    "ivy": "海堤垂藤",
+    "sun-pot": "朱陶金花盆",
+    "indigo-pot": "青釉鸢尾盆"
+  },
+  "Furniture": {
+    "hall-window": "候船屋拱窗",
+    "sea-window": "灯塔拱窗",
+    "tickets": "黄铜售票台",
+    "bookcase": "海图书柜",
+    "hearth": "红砖壁炉",
+    "settee": "灯芯绒长椅",
+    "tea-table": "茶几",
+    "tea-set": "青瓷茶具",
+    "sea-chest": "水手箱",
+    "cat-bed": "三花猫窝",
+    "optic": "灯塔透镜",
+    "chart-desk": "航海图桌",
+    "chart": "海图与罗盘",
+    "tripod": "望远镜三脚架",
+    "telescope": "黄铜望远镜",
+    "hall-rug": "朱红织毯",
+    "welcome-mat": "蓝门垫",
+    "rose-rug": "罗盘星毯"
+  },
+  "Props": {
+    "cargo": "海运木箱",
+    "mooring": "缆绳",
+    "silk-lamp": "流苏纸灯",
+    "lifebuoy": "橘红救生圈",
+    "fender": "防撞轮胎",
+    "pennant": "渔家三角旗",
+    "festoon": "节庆灯串",
+    "shrine": "石花灯",
+    "lit-shrine": "点亮的石花灯",
+    "moon-shell": "月贝",
+    "parasol": "海棠纸伞",
+    "livewell": "鱼行活水桶",
+    "dumplings": "蒸笼小车",
+    "shawls": "织锦衣架"
+  }
+}

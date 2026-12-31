@@ -1,0 +1,156 @@
+{
+  "path": "Moonwake-Isles.html",
+  "ms": 5080,
+  "chrome": "159.0.8154.113",
+  "info": {
+    "hardware": 16,
+    "mem": 32,
+    "threads": 4
+  },
+  "rows": [
+    {
+      "scene": "port",
+      "frames": 494,
+      "fps": 97.2,
+      "raf": 142.9,
+      "p95": 21,
+      "max": 42,
+      "slow": 3,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "ferry",
+      "frames": 510,
+      "fps": 100.4,
+      "raf": 143.6,
+      "p95": 20.8,
+      "max": 41.4,
+      "slow": 5,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "fog",
+      "frames": 527,
+      "fps": 103.7,
+      "raf": 141.6,
+      "p95": 19.5,
+      "max": 28.1,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "wide",
+      "frames": 498,
+      "fps": 97.9,
+      "raf": 143.8,
+      "p95": 20.8,
+      "max": 34.4,
+      "slow": 1,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "market",
+      "frames": 543,
+      "fps": 106.9,
+      "raf": 143.7,
+      "p95": 20,
+      "max": 34.6,
+      "slow": 1,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "station",
+      "frames": 523,
+      "fps": 102.9,
+      "raf": 102.9,
+      "p95": 12.9,
+      "max": 22.4,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "workshop",
+      "frames": 484,
+      "fps": 95.2,
+      "raf": 95.2,
+      "p95": 13.9,
+      "max": 18.2,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "tower",
+      "frames": 565,
+      "fps": 111.1,
+      "raf": 143.8,
+      "p95": 14.5,
+      "max": 27.9,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "rain",
+      "frames": 546,
+      "fps": 107.5,
+      "raf": 142.7,
+      "p95": 19.5,
+      "max": 41.4,
+      "slow": 3,
+      "profile": {},
+      "rain": 1,
+      "workers": 4
+    },
+    {
+      "scene": "close",
+      "frames": 552,
+      "fps": 108.6,
+      "raf": 143.5,
+      "p95": 14.5,
+      "max": 35.1,
+      "slow": 1,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "idle",
+      "frames": 656,
+      "fps": 129,
+      "raf": 143.6,
+      "p95": 14,
+      "max": 20.3,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    },
+    {
+      "scene": "walk",
+      "frames": 554,
+      "fps": 109,
+      "raf": 143.7,
+      "p95": 14.8,
+      "max": 28.2,
+      "slow": 0,
+      "profile": {},
+      "rain": 0,
+      "workers": 4
+    }
+  ]
+}

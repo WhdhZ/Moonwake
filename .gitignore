@@ -10,6 +10,16 @@
 !/gallery/Trading.png
 !/gallery/Album.png
 !/gallery/Walking-eight.gif
+!/gallery/Ply2D-comparison.png
+!/gallery/Ply2D-angles.png
+!/gallery/Isles-Harbor.png
+!/gallery/Isles-Rain.png
+!/gallery/Isles-Market.png
+!/gallery/Isles-Tower.png
+!/gallery/Isles-Ferry.png
+!/gallery/Isles-Rotation.png
+!/gallery/Isles-Assets-1.png
+!/gallery/Isles-*-room.png
 
 node_modules/
 .env

@@ -1,0 +1,9 @@
+<style>
+#hud #plySwitch{position:absolute;width:auto;min-width:104px;white-space:nowrap;right:20px;top:74px;gap:8px;height:32px;padding:4px 9px;font:600 13px Consolas,"Microsoft YaHei",sans-serif;color:#ffd783}
+#hud #plySwitch[aria-pressed=true]{color:#95ffdc}
+#plySwitch svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+@media(max-width:800px){#hud #plySwitch{right:11px;top:67px}}
+@media(max-width:640px){#hud #plySwitch{top:auto;bottom:12px;left:12px;right:auto;height:28px}}
+</style>
+<button id="plySwitch" class="panel" aria-pressed="true" title="切换主角、三花猫与候船屋的造型 (V)" aria-label="新旧造型对比">
+<svg viewBox="0 0 20 20"><path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg><span id="plyLabel">Ply2D</span><kbd>V</kbd></button>

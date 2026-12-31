@@ -482,7 +482,7 @@ function drawPair(t,traveler,feline,reflectSea=true){
   if(!coatView.coats.has(poseKey))coatView.coats.set(poseKey,parka(coatView.v,pump/7,raise/4));
   const shoe=pose.shoe??=boot(pose.v),coat=coatView.coats.get(poseKey);
   const trot=feline.motion||0,step=trot>.15?floor(feline.phase*16)%16:-1;
-  const eyes=!!sleeping&&step<0||(t+1.43)%4<.18,id=step*2+Number(eyes);
+  const eyes=(!!sleeping||!!cat.nap)&&step<0||(t+1.43)%4<.18,id=step*2+Number(eyes);
   if(!animal.cats.has(id))animal.cats.set(id,kitten(animal.v,eyes,step));
   const stand=max(1,.82/ct);
   const base=28+(traveler.rise||0),catBase=28+(feline.rise||0);

@@ -19,15 +19,16 @@ function steer(e){
 }
 function refreshPad(){
   if(!touchMode)return;
-  const mode=paused?'rest':boarding?'ports':dialogue?'talk':fishGame?'fish':sailing?'boat':'walk';
+  const mode=paused?'rest':boarding?'ports':dialogue?'talk':fishGame?'fish':sailing?.free?'cruise':sailing?'boat':'walk';
   if(mode===padMode)return;
   padMode=mode;
   if(mode!=='walk')neutral();
   document.body.classList.toggle('resting',paused);
   ui('touchPad').hidden=paused||!!boarding;
-  stick.hidden=ui('petPad').hidden=ui('jumpPad').hidden=mode!=='walk';
+  stick.hidden=mode!=='walk'&&mode!=='cruise';
+  ui('petPad').hidden=ui('jumpPad').hidden=mode!=='walk';
   ui('usePad').hidden=!!dialogue;
-  ui('usePad').textContent=fishGame?'收竿':sailing?'靠岸':'互动';
+  ui('usePad').textContent=fishGame?'收竿':sailing?.free?'操作':sailing?'靠岸':'互动';
   ui('pausePad').innerHTML=dialogue||fishGame?'返回':'<svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>';
 }
 if(touchMode){

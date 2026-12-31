@@ -5,6 +5,7 @@ const hero=actor(-19,105),cat=actor(-1,101);
 const trail=[];
 let following=false,hasWalked=false,flank=null;
 function respawn(){
+  cat.nap=cat.chase=cat.shelter=cat.busy=false;cat.love=0;
   Object.assign(hero,actor(-19,105));Object.assign(cat,actor(-1,101));
   trail.length=0;following=false;hasWalked=false;flank=null;
 }
@@ -217,6 +218,6 @@ function advanceWalk(dt,right,down,view,run=false){
     hero.look=hero.facing+clamp(angleDelta(hero.look,hero.facing),-.22,.22);
     animateStep(hero,moved,step,34,49);
     hasWalked=true;
-    if(typeof petTime==="undefined"||(!petTime&&!sleeping))followTraveler(step,c,s);
+    if(typeof petTime==="undefined"||(!petTime&&!sleeping&&!cat.busy))followTraveler(step,c,s);
   }
 }

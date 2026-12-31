@@ -69,10 +69,10 @@ function camera(parallel=false){
   if(room){lastView=undefined;roomCamera();return}
   const vertical=touchMode&&H>W;
   const base=min(W/548,H/310)*(vertical?min(1.65,H/W):1);
-  scale=(sailing?.92:zoom)*base;
+  scale=(sailing?.free?zoom*.82:sailing?.92:zoom)*base;
   const x=lerp(hero.x,cat.x,.14),z=lerp(hero.z,cat.z,.14);
   ox=round(W*(followPair?.5:.455)-(x*ca-z*sa)*scale+panX);
-  oy=round(H*(vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
+  oy=round(H*(sailing?.free?.54:vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
   // Avoid allocating/repainting the padded walking cache during short
   // gaps in a drag. A subpixel change that rounds away needs no repaint.
   const same=!relight&&lastView===yaw&&lastTilt===tilt&&lastScale===scale;
@@ -110,6 +110,7 @@ function draw(t){
   sunShadow(hero.x,hero.z,29,26.5+hero.rise);
   sunShadow(cat.x,cat.z,12,26.5+cat.rise);
   keepers(t);
+  if(cat.shelter&&!sailing)rainUmbrella({id:5,x:cat.x+4,z:cat.z},23+cat.rise);
   const ferry=tiedBoat(t);
   sea(t);
   tideRings(t);
@@ -251,7 +252,7 @@ if(renderMode){
     clearKeys();openLedger();
   }
   byID('bagKey').onclick=backpack;
-  byID('mapKey').onclick=()=>{if(!paused&&!dialogue&&!fishGame&&!sailing&&!boarding)mapPanel(true)};
+  byID('mapKey').onclick=()=>{if(sailing?.free){openLife(1);return}if(!paused&&!dialogue&&!fishGame&&!sailing&&!boarding)mapPanel(true)};
   byID('chartShade').onclick=e=>{if(e.target===byID('chartShade'))mapPanel(false)};
   byID('closeChart').onclick=()=>mapPanel(false);
   byID('audio').onclick=studio.toggle;
@@ -265,6 +266,8 @@ if(renderMode){
   byID('orbit').onclick=()=>{setOrbit(!orbiting);if(orbiting)setPaused(false)};
   byID('home').onclick=reset;byID('photo').onclick=save;byID('closeup').onclick=portrait;
   /* TOUCH INPUT */
+  lifePanel.addEventListener('close',()=>{clearKeys();dirty=true;last=performance.now();syncUI()});
+  lifePanel.addEventListener('focusin',()=>{clearKeys();pointers.clear();setOrbit(false)});
   nav.addEventListener('pointermove',controls);
   nav.addEventListener('click',e=>{if(e.detail)document.activeElement.blur();controls()});
   canvas.addEventListener('pointerdown',e=>{
@@ -306,7 +309,9 @@ if(renderMode){
   const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase();
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(lifePanel.open){if(e.key==='Escape'||e.code==='KeyL'&&!e.repeat){e.preventDefault();lifePanel.close()}return}
     const k=keyName(e);
+    if(k==='l'&&!e.repeat){openLife();return}
     if(k===' '||k==='escape')e.preventDefault();
     if(!e.repeat&&k!=='m')studio.unlock();
     if(k==='m'){if(!e.repeat)studio.toggle();return}
@@ -318,7 +323,11 @@ if(renderMode){
       if(!e.repeat&&['1','2','escape'].includes(k))depart(k==='escape'?-1:Number(k)-1);
       return;
     }
-    if(!paused&&sailing&&k!=='escape'){
+    if(!paused&&sailing?.free&&k==='q'){if(!e.repeat)openLife(1);return}
+    if(!paused&&sailing?.free&&[' ','e','h','f'].includes(k)){
+      if(!e.repeat){if(k==='h')endCruise(sailing.start);else seaAction()}return;
+    }
+    if(!paused&&sailing&&!sailing.free&&k!=='escape'){
       if(!e.repeat&&[' ','e'].includes(k)){arrive();dirty=true}
       return;
     }
@@ -351,6 +360,7 @@ if(renderMode){
 
     if(k==='o')byID('orbit').click();
     if(k==='c')portrait();
+    if(k==='h'&&sailing)return;
     if(k==='h'){if(room)exitRoom(true);clearKeys();petTime=airTime=actionClock=0;respawn();reset();syncUI()}
     if(k==='r'||k==='home')reset();
     if(k==='p')save();
@@ -364,6 +374,7 @@ if(renderMode){
   function loop(now){
     requestAnimationFrame(loop);
     refreshPad();
+    if(lifePanel.open){last=now;return}
     if(chartOpen||ledger||timetable){last=now;return}
     const elapsed=now-last;
     if(elapsed<1000/32&&!dirty&&!keys.size&&!taps.size&&!orbiting)return;
@@ -395,7 +406,7 @@ if(renderMode){
   }
   setTimeout(()=>projectionPool.start(view=>useProjection(view,time),()=>{lastView=undefined;dirty=true}),300);
   if(location.hash==='#check'){
-    window.inspectGame=()=>({yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
+    window.inspectGame=()=>({life,yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
     window.visit=(x,z)=>{clearKeys();respawn();hero.x=x;hero.z=z;cat.x=x+13;cat.z=z+2;hasWalked=true;dirty=true;syncUI()};
   }
   requestAnimationFrame(loop);

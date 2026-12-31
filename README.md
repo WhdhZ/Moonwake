@@ -2,9 +2,17 @@
 
 **群岛篇 2.0**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/raw/refs/heads/main/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
 
-带着三花猫在三座海岛间散步。白天去晚霞钓台借一根鱼竿，傍晚到枫灯夜市卖鱼。等花岬的灯塔亮起来，就能和猫一起搭上夜航船。
+在候船屋楼上布置自己的海边小屋，带着三花猫驾船寻找漂流箱。白天去晚霞钓台借一根鱼竿，傍晚到枫灯夜市卖鱼。等花岬的灯塔亮起来，就能和猫一起搭上夜航船。
 
 ![月夜的候船屋，旅人和三花猫在两艘船前等候](gallery/Isles-Harbor.png)
+
+## 海风阁与外海
+
+点右上角的 **旅居** 或按 **L**，从开局就能回家、驾船和照顾三花。卧室里能摆放十种家具，钓来的鱼可以放进鱼缸，也可以喂给猫。出海后跟着箭头找漂流箱，靠近浮标就能上岸。[查看旅居手册](GUIDE.md#旅居)
+
+| 海风阁 · 星纹地毯与鱼缸 | 自由航行 · 带猫出港 |
+| --- | --- |
+| ![海风阁内的旅人与三花猫](gallery/Isles-Home.png) | ![小船从月汐渡口出发](gallery/Isles-Cruise.png) |
 
 ## 从渡口出发
 
@@ -72,6 +80,7 @@ node build.mjs
 node ply/isles/check.cjs
 node ply/perf/input.cjs
 node ply/mobile.cjs
+node ply/life.cjs
 ```
 
 默认构建同时生成 `index.html` 和 `Moonwake-Isles.html`。运行 `node build.mjs --classic` 重建昼夜天气版，`node build.mjs --ply` 重建初版对比文件。

@@ -52,6 +52,7 @@ function depart(index){
   document.activeElement.blur();boarding=null;ui('routes').hidden=true;
   if(!end)return;
   sailing={start,end,t:0,seconds:abs(start.x-end.x)/96+3,x:start.x,z:start.sea};
+  cat.busy=cat.shelter=cat.nap=cat.chase=false;
   hero.vx=hero.vz=hero.motion=hero.wave=cat.motion=0;
   hero.facing=hero.look=cat.facing=heading;hasWalked=true;
   studio.horn();toast('夜航　·　驶往'+end.harbor,2200);
@@ -77,6 +78,7 @@ function boatStep(dt,t){
   peopleStep(dt,t);syncUI();
 }
 function drawLaunch(t){
+  if(sailing?.free)return seaMarks(t);
   if(!voyage.lighthouse)return;
   const h=1+sin(t*PI)*.84;
   for(const p of sailing?[sailing]:ports){
@@ -87,6 +89,7 @@ function drawLaunch(t){
   }
 }
 function wake(t){
+  if(sailing?.free)return skiffWake(t);
   if(!voyage.lighthouse)return;
   for(const p of sailing?[sailing]:ports)flares(launch,t,p.x-9,sailing?p.z:p.sea,1+sin(t*PI)*.84);
   if(!sailing)return;

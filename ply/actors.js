@@ -54,7 +54,7 @@ function drawActor(stage,actor,time,animal,reflectSea){
     joint(cloth.collar,sw,lean+2,29+lift,9);
   }
   function pet(){
-    const walk=run>.15,blink=!!sleeping&&!walk||(time+1.43)%4<.17;
+    const walk=run>.15,blink=(!!sleeping||!!cat.nap)&&!walk||(time+1.43)%4<.17;
     const b=walk?1.2*S*S*run:.36*sin(time*PI);
     const n=walk?7:1.9;
     joint(parts.chest[+walk],0,walk?0:-1.8,walk?8+b:7+b,11);

@@ -11,6 +11,7 @@ const entrances=[
 const mat={x:0,z:81,type:'exit',name:'出门'};
 const floorPlan={
   station:[
+    {x:44,z:-54,type:'loft',name:'上楼 · 海风阁'},
     {x:-75,z:-44,type:'ticket',name:'给船票盖章'},
     {x:8,z:-55,type:'books',name:'翻阅值班簿'},
     {x:88,z:-49,type:'hearth',name:'用鲜鱼煮汤'},
@@ -27,7 +28,7 @@ const floorPlan={
   ]
 };
 const roomBlocks={
-  station:[[-122,-82,-37,-40],[-26,-88,36,-63],[62,-89,110,-57],
+  station:[[36,-87,55,-54],[-122,-82,-37,-40],[-26,-88,36,-63],[62,-89,110,-57],
     [-123,-12,-103,49],[-94,7,-67,37],[-94,65,-59,81],[99,-16,123,6],[108,57,122,79]],
   tower:[[-121,-84,-45,-50],[-29,-86,29,-38],[66,-69,106,-42],[63,12,111,52],
     [-100,41,-62,59],[-124,-10,-103,26],[97,67,121,82]]
@@ -311,7 +312,12 @@ function buildChamber(id){
   const tower=id==='tower';
   const roomFloor=modelBox(-142,142,-102,104,120,o=>{
     timberFloor(o,tower);
-    if(tower)atelier(o);else lounge(o);
+    if(tower)atelier(o);
+    else if(id==='station'){
+      lounge(o);
+      for(let i=0;i<6;i++)o.box(36,-58-i*5,27,19,5,3+i*4,i%2?0x925136:0xc57841);
+      lantern(o,46,-79,65,4);
+    }else rug(o,0,3,46,40,0x21546c,0xffb857,true);
   });
   const rear=modelBox(-137,137,-99,-55,137,o=>paneling(o,tower));
   const side=modelBox(-139,-102,-101,102,126,o=>paneling(o,tower,true));
@@ -322,7 +328,7 @@ function buildChamber(id){
 
 let insideDirty=false,cutaway=[],sleeping=0,lensTint=0,scopeAngle=0;
 function restorePose(x,z,cx,cz,dir){
-  respawn();Object.assign(hero,{x,z,facing:dir,look:dir,aim:dir});
+  nestTime=catIdle=0;respawn();Object.assign(hero,{x,z,facing:dir,look:dir,aim:dir});
   cat.x=cx;cat.z=cz;cat.facing=dir;hasWalked=true;
   actionClock=petTime=airTime=sleeping=0;
   insideDirty=true;trackingLayer=null;
@@ -336,6 +342,7 @@ function enterRoom(id,door=entrances.find(p=>p.room===id)){
   yaw=.228;tilt=.602;zoom=1.025;panX=panY=0;followPair=false;
   restorePose(0,50,18,53,PI);
   studio.bell(.82);studio.mixScene();syncUI();
+  if(id==='loft'){toast('欢迎回到海风阁　·　点旅居布置房间');return}
   toast('靠近菱形标记按 E 互动　·　从蓝色门垫出门',2600);
 }
 function exitRoom(home=false){
@@ -369,6 +376,7 @@ function roomCamera(){
   }
   for(let i=1;i<=325;i++)pixel(hash(i,7)*W,hash(i,3)*H,0x87a6c4,.26*hash(i,6));
   renderWorld(cutaway,false);
+  if(room==='loft')loftSurface();
   fixedDepth.set(depth);fixedColor.set(pixels);
 }
 function drawRoom(t){
@@ -396,7 +404,8 @@ function drawRoom(t){
       const [x,y]=project(81,44,57+sin(t*PI));
       glyph(x,y,['ooo','..o','.o.','o..','ooo'],{o:0xffefb2},2);
     }
-  }else{
+  }else if(room==='loft')loftDetails(t);
+  else{
     const lens=[0x61e6ff,0xff813a,0xff86da][lensTint];
     light(0,-40,66,lens,62,.51);light(0,-35,57,lens,30,.46+.15*sin(PI*t));
     for(let i=-14;i<25;i++){
@@ -413,6 +422,7 @@ function drawRoom(t){
   else{
     const prev=cat.rise;cat.rise=6*clamp((17-hypot(81-cat.x,44-cat.z))/8);keepers(t);cat.rise=prev;
   }
+  catCues(t);
   for(const a of [...floorPlan[room],mat]){
     const [x,y]=project(a.x,a.z,a===mat?33:room==='tower'&&a.type==='lens'?100:61+sin(t*PI)*1.5);
     const near=a===target;
@@ -426,6 +436,8 @@ function drawRoom(t){
   finishFrame();ctx.putImageData(frame,0,0);
 }
 function useFurniture(n){
+  if(n.type==='loft'){goHome();return}
+  if(n.type==='furnish'){useHome(n.id);return}
   if(n.type==='exit'){exitRoom();return}
   if(n.type==='books')converse({name:'值班簿 · 雾月十六'},['今夜无风，灯下停着一只三花猫。谁要是来找它，请告诉那人，猫在等一件黄色的雨衣。']);
   if(n.type==='log')converse({name:'灯塔航海日志'},['海上升起蓝雾时，守灯人把铜镜拨向东南方。那些小银鱼，就跟着光线一起回了港。','塔里有只旧水手箱。上次修船留下的零钱，留给下一位来帮忙的人。']);

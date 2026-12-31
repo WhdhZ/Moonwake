@@ -58,14 +58,15 @@ function toast(message,ms=2400){
   noticeTimer=setTimeout(()=>ui('notice').hidden=true,ms);
 }
 function syncUI(){
-  const area=room?(room==="station"?"候船屋":"灯塔工坊"):sailing?"月汐夜航":position(hero.x,hero.z);
+  const area=room==='loft'?'海风阁':room?(room==="station"?"候船屋":"灯塔工坊"):sailing?.free?'月汐外海':sailing?"月汐夜航":position(hero.x,hero.z);
   if(ui('district').textContent!==area)ui('district').textContent=area;
+  if(sailing?.free){seaHint();return}
   if(sailing){ui('hint').hidden=false;ui('hintText').textContent='提前靠岸 · '+sailing.end.harbor;ui('help').hidden=true;return}
   target=nearTarget();
   ui('hint').hidden=!target||!!boarding||!!dialogue||!!fishGame||airTime>0||petTime>0;
   ui('help').hidden=travelTime>9||!!target||!!dialogue||!!fishGame;
   if(!ui('hint').hidden){
-    const label=target.id>=6?'交易 · '+target.name:target.type?target.name:target.id===2?'和松伯钓鱼':target.id===3&&lights()===3?(voyage.lighthouse?'再放一次烟花':'点亮灯塔'):'和'+target.name+'说话';
+    const label=!target.type&&target.id>=6?'交易 · '+target.name:target.type?target.name:target.id===2?'和松伯钓鱼':target.id===3&&lights()===3?(voyage.lighthouse?'再放一次烟花':'点亮灯塔'):'和'+target.name+'说话';
     if(ui('hintText').textContent!==label)ui('hintText').textContent=label;
   }
 }
@@ -134,6 +135,7 @@ function reel(){
   else toast(result+'　已放入背包');
 }
 function interact(){
+  if(sailing?.free){seaAction();return}
   if(sailing){arrive();return}
   if(boarding)return;
   if(dialogue){nextLine();return}
@@ -164,7 +166,7 @@ function cancelEvent(){
 function heroAction(key){
   if(airTime||fishGame||dialogue||petTime)return;
   if(key===' '){airTime=.57;studio.step(false)}
-  if(key==='f'){petTime=1.55;hasWalked=true;studio.meow();hero.vx=hero.vz=0}
+  if(key==='f'){strokeCat();petTime=1.55;hasWalked=true;studio.meow();hero.vx=hero.vz=0}
 }
 function petCat(dt){
   const d=separation(hero,cat);
@@ -179,6 +181,7 @@ function petCat(dt){
 }
 function tickGame(dt,t,mx,mz,run){
   tickClock(dt);travelTime+=dt;tickBuffs(dt);
+  if(lifePlaying(dt,t,mx,mz,run))return;
   if(sailing){boatStep(dt,t);return}
   if(dialogue||petTime||fishGame||boarding)mx=mz=0;
   if(sleeping){
@@ -192,6 +195,7 @@ function tickGame(dt,t,mx,mz,run){
   }
   const old=hero.phase;
   advanceWalk(dt,mx,mz,yaw,run);
+  kittenStep(dt,t,mx,mz);
   if(!hasWalked&&hero.aim!==heading)hero.facing=hero.look=faceTowards(hero.facing,hero.aim,dt,16,12);
   if(airTime>0){
     airTime=max(0,airTime-dt);hero.jump=19*4*(airTime/.57)*(1-airTime/.57);
@@ -304,6 +308,7 @@ function glyph(X,Y,shape,colors,k){
   }
 }
 function accents(t){
+  catCues(t);
   const mark=[...lanterns.filter(unlit),...folk.filter(n=>n.id===0&&!voyage.greet||n.id===1&&!voyage.trade||n.id===2&&!voyage.fish||n.id===3&&!voyage.lighthouse)];
   if(voyage.lighthouse)for(const p of ports)mark.push(p);
   for(const n of [...mark,...entrances]){

@@ -333,5 +333,5 @@ function outerIslands(){
   island(330,680,-169,235,236,eastGarden);
 }
 let nightTerrain;
-const scenery=()=>clock.open?nightTerrain:terrain;
+const scenery=()=>withShores(clock.open?nightTerrain:terrain,hero.x,hero.z);
 function drawTerrain(){renderWorld(scenery())}

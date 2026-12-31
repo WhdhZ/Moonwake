@@ -95,10 +95,41 @@ function arrangeLoft(){
   });
   insideDirty=true;
 }
+// The three keepsakes sit above the back row, clear of the eight floor slots.
+function souvenir(id){
+  return southModel('souvenir'+id,18,32,o=>{
+    o.box(-16,-6,-5,33,13,4,0x572e3b);
+    o.box(-17,-7,-2,35,15,3,0xc07c41);
+    o.box(-15,7,-1,31,1,1,0xffcb72);
+    if(id===0){
+      o.ball(0,0,6,6,6,7,0x95c5cc);o.box(-4,-4,10,9,9,3,0xe0ebd6);
+      for(const [x,h] of [[-13,20],[-5,27],[5,21],[12,24]]){
+        o.line(0,0,12,x,0,h,0x663640,1);
+        for(let i=0;i<5;i++)o.ball(x+cos(i*5)*3,sin(i)*2,h+sin(i*5)*3,2,2,2,i%2?0xff9eb3:0xffd9ca);
+      }
+    }else if(id===1){
+      o.box(-7,-7,1,15,15,3,0x154055);o.ball(0,0,5,8,8,3,0xffb94e);
+      o.ball(0,0,14,9,9,9,lit(0x19aacf));o.ball(0,3,16,8,7,7,lit(0x55f9fc));
+      o.ball(-3,9,19,2,2,2,lit(0xf5fff6));
+      for(const s of [-1,1])o.line(5*s,1,4,11*s,0,11,0xfec165,1);
+    }else{
+      o.box(-6,-6,1,13,13,7,0x466266);o.box(-8,-8,7,17,17,3,0x1d4947);
+      o.box(-6,-6,10,13,13,10,lit(0xffe790));
+      for(const s of [-6,6])o.box(s,6,10,2,1,10,0x345642);
+      for(let j=0;j<7;j++)o.box(j-10,j-10,20+j,21-j*2,21-j*2,1,j<2?0x294847:0x78a657);
+      o.ball(0,0,27,2,2,3,0xd6c972);
+    }
+  });
+}
 function loftSurface(){
+  for(let id=0;id<3;id++)if(tales.prizes>>id&1)stamp(souvenir(id),44*(id-1),-78,88);
   for(const {id:i,x,z} of floorPlan.loft)stamp(furnishing(life.slots[i],life.slots[i]===6&&!life.lamp),x,z,27,life.turn[i]*PI/2);
 }
 function loftDetails(t){
+  for(let id=1;id<3;id++)if(tales.prizes>>id&1){
+    const [u,v]=project(44*(id-1),-78,103);
+    beam(u,v,27*scale,id===1?0x31faff:0xffd364,.32+.07*sin(t*PI));
+  }
   for(const {id:i,x,z} of floorPlan.loft){
     const id=life.slots[i],a=life.turn[i]*PI/2;
     if(id===6&&life.lamp||id===2)flares(furnishing(id),t,x,z,27,a);

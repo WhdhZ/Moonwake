@@ -38,7 +38,9 @@ function openLife(tab=sailing?.free?1:0,slot=0){
 }
 ui('lifeKey').onclick=()=>openLife();
 ui('lifeClose').onclick=()=>lifePanel.close();
-lifePanel.onclick=e=>{
+// A touch action may open this dialog on pointerdown. Only dismiss a
+// press that actually started on its backdrop, never the trailing click.
+lifePanel.onpointerdown=e=>{
   if(e.target!==lifePanel)return;
   const r=lifePanel.getBoundingClientRect();
   if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)lifePanel.close();
@@ -122,6 +124,7 @@ function showLife(){
   lifeTabs.forEach((label,i)=>button(tabs,label,()=>{pageLife=i;moveFrom=-1;showLife();lifePanel.scrollTop=0},pageLife===i?'selected':''));
   if(pageLife===0){
     if(sailing){note('靠岸后就可以回家。');return}
+    if(tales.prizes)note('窗边收藏 · '+islets.filter(a=>tales.prizes>>a.id&1).map(a=>a.prize).join('、'));
     if(room!=='loft'){
       el('h3','候船屋楼上 · 海风阁');
       el('p','你的海边小屋。布置家具，养一尾小鱼，和三花一起看潮汐。');
@@ -166,18 +169,36 @@ function showLife(){
     el('h3',trip?'月汐外海':'出发港 · '+start.harbor);
     const map=el('div');map.id='seaMaplet';
     function pin(x,z,label,tag='i'){
-      const n=el(tag,label,'',map);n.style.left=(50+x/19)+'%';n.style.top=(12+(z-230)/6)+'%';return n;
+      const n=el(tag,label,'',map);n.style.left=clamp(50+x/16.5,3,97)+'%';n.style.top=(10+(z-230)/14)+'%';return n;
     }
-    ports.forEach(p=>pin(p.x,p.sea,p.harbor,'b'));
+    southPorts().forEach(p=>{
+      const n=pin(p.x,p.i>2?1140:p.sea,p.harbor,'b');
+      if(p.i===4)n.style.color='#85edff';
+    });
     coves.forEach(([x,z],i)=>{if(!(life.taken>>i&1))pin(x,z,'◆')});
     if(trip)pin(trip.x,trip.z,'▲').style.color='#fff';
     note('漂流箱 '+life.taken.toString(2).replaceAll('0','').length+' / 8　·　船速等级 '+(life.engine+1));
     el('p',touchMode?'推动摇杆掌舵，滑动画面转镜。靠近浮标或箱子后点「操作」。':'WASD 掌舵，Shift 加速，靠近时按 E 靠泊或开箱，H 安全返航。');
-    if(!trip)button(row(),'带三花出海',leave(beginCruise),'prime');
+    const route=row();route.classList.add('islandRoute');
+    for(const a of islets){
+      const b=button(route,a.harbor,leave(()=>{
+        if(!trip)beginCruise(a.i);
+        else{navPoint=a.i;pilot=null;seaHint()}
+        toast('已选 '+a.harbor+' · 点方向条可引航',2100);
+      }),a.i===navPoint||navPoint<0&&a.id===1?'selected':'',!trip&&start.i===a.i);
+      b.dataset.port=a.i;b.setAttribute('aria-label',a.harbor);
+      el('small',tales.prizes>>a.id&1?'◆ '+a.prize:tales.seen>>a.id&1?'已登陆':'未探索','',b);
+    }
+    note('选择新岛即设定航向 · 点方向条引航，手动掌舵接管。荧光潮 18:00 至次日 06:00。');
+    if(!trip){
+      const depart=row();
+      button(depart,'带三花出海',leave(()=>beginCruise()),'prime');
+      if(start.i>2)button(depart,'返回月汐渡口',leave(()=>beginCruise(1)));
+    }
     else{
       const dest=row();
-      ports.forEach((p,i)=>button(dest,p.harbor,leave(()=>{navPoint=i;seaHint()}),navPoint===i?'selected':''));
-      button(row(),'导航到最近的漂流箱',leave(()=>{navPoint=-1;seaHint()}),'prime',life.taken===255);
+      ports.forEach((p,i)=>button(dest,p.harbor,leave(()=>{navPoint=i;pilot=null;seaHint()}),navPoint===i?'selected':''));
+      button(row(),'导航到最近的漂流箱',leave(()=>{navPoint=-1;pilot=null;seaHint()}),'prime',life.taken===255);
       button(row(),'安全返航 · '+start.harbor,leave(()=>endCruise(start)));
     }
     if(life.engine<2){
@@ -203,23 +224,34 @@ function showLife(){
 }
 
 function nearestPort(){
-  return ports.reduce((a,b)=>separation(hero,a)<separation(hero,b)?a:b);
+  return southPorts().reduce((a,b)=>separation(hero,a)<separation(hero,b)?a:b);
 }
-function beginCruise(){
+function beginCruise(destination=-1){
   if(sailing)return;
   if(room)exitRoom();
   const start=nearestPort();
-  navPoint=-1;restorePose(start.x,start.sea+43,start.x+18,start.sea+43,0);
-  sailing={free:true,start,x:start.x,z:start.sea+43,angle:.26,speed:0,taken:life.taken};
+  const startZ=start.sea+(start.i>2?-43:43);
+  pilot=null;navPoint=Number.isInteger(destination)?destination:-1;
+  prepareShores(navPoint>2?navPoint-3:1);
+  restorePose(start.x,startZ,start.x+18,startZ,0);
+  sailing={free:true,start,x:start.x,z:startZ,angle:start.i>2?-PI/2:navPoint>2?PI/2:.26,speed:0,taken:life.taken,foam:[]};
   panX=panY=yaw=0;tilt=.5;zoom=1.15;followPair=false;
+  if(navPoint>=0){
+    const a=southPorts()[navPoint];sailing.angle=Math.atan2(a.sea-startZ,a.x-start.x);
+    yaw=-PI/2-sailing.angle;tilt=.39;zoom=1.08;
+  }
   crew(0);studio.horn();syncUI();
 }
 function endCruise(port){
   if(!sailing?.free)return;
-  sailing=null;ui('seaGuide').hidden=true;
-  restorePose(port.x,port.z-9,port.x+14,port.z-9,PI);
+  pilot=null;navPoint=-1;sailing=null;ui('seaGuide').hidden=true;
+  const landing=port.z+(port.i>2?5:-9);
+  restorePose(port.x,landing,port.x+14,landing,port.i>2?0:PI);
   yaw=homeYaw;tilt=homePitch;panX=panY=0;zoom=1.1;followPair=false;
-  studio.bell();toast('系好缆绳 · '+port.harbor);syncUI();
+  studio.bell();
+  if(port.i>2){yaw=PI-.16;tilt=.48;discover(port)}
+  else toast('系好缆绳 · '+port.harbor);
+  syncUI();
 }
 function crew(t){
   const {x,z,angle}=sailing,c=cos(angle),s=sin(angle);
@@ -235,15 +267,15 @@ function seaFocus(){
     const [x,z]=coves[i],gap=hypot(sailing.x-x,sailing.z-z);
     if(gap<d){d=gap;index=i}
   }
-  const dock=ports.find(p=>portRange(p)<68);
+  const dock=southPorts().find(p=>portRange(p)<68);
   return {index,d,dock};
 }
 function seaHint(){
   const {index,d,dock}=seaFocus(),collect=d<66;
-  const goal=navPoint>=0?ports[navPoint]:index<0?sailing.start:null;
+  const goal=navPoint>=0?southPorts()[navPoint]:index<0?sailing.start:null;
   const [x,z]=goal?[goal.x,goal.sea]:coves[index];
   const dx=x-sailing.x,dz=z-sailing.z;
-  const label=(goal?goal.harbor:'漂流箱')+' · '+round(hypot(dx,dz))+' 步';
+  const label=(goal?goal.harbor:'漂流箱')+' · '+round(hypot(dx,dz))+' 步'+(navPoint>=0?(pilot?'　停止引航':dock===goal?'　靠泊':'　引航'):'');
   ui('seaGuide').hidden=false;
   if(ui('seaLabel').textContent!==label)ui('seaLabel').textContent=label;
   ui('seaArrow').style.transform='rotate('+(Math.atan2(dz,dx)+yaw+PI/2)+'rad)';
@@ -256,7 +288,10 @@ function seaAction(){
   if(d<66){
     life.taken|=1<<index;sailing.taken=life.taken;saveLife();
     earn(life.taken===255?30:10+index,'打捞漂流箱 '+(index+1));studio.bell(1.2);seaHint();
-  }else if(dock)endCruise(dock);
+  }else if(dock){
+    if(dock.i>2&&!southModels.has(dock.id)){prepareShores(dock.id);toast('岛屿加载中，请稍候靠泊');return}
+    endCruise(dock);
+  }
   else openLife(1);
 }
 function lifePlaying(dt,t,mx,mz,run){
@@ -267,14 +302,20 @@ function lifePlaying(dt,t,mx,mz,run){
   }
   if(!sailing?.free)return false;
   const boat=sailing,len=min(1,hypot(mx,mz));
+  if(len)pilot=null;
+  if(pilot)pilotStep(boat,dt);
+  else{
   if(len)boat.angle=faceTowards(boat.angle,Math.atan2(mz,mx)-yaw,dt,6,3.8);
   const align=len?max(0,cos(Math.atan2(mz,mx)-yaw-boat.angle)):0;
   boat.speed=lerp(boat.speed,(run?148:102)*(1+life.engine*.22)*len*align,1-exp(-dt*(len?3.8:5)));
-  const x=clamp(boat.x+cos(boat.angle)*boat.speed*dt,-870,880);
+  const x=clamp(boat.x+cos(boat.angle)*boat.speed*dt,-971,971);
   // The southern shipping lane clears both piers and the moored trawler.
-  const shore=u=>max(224,303-max(0,abs(u+448)-81),268-max(0,abs(u-518)-79),249-max(0,abs(u+27)-82));
-  if(boat.z>=shore(x))boat.x=x;
-  boat.z=clamp(boat.z+sin(boat.angle)*boat.speed*dt,shore(boat.x),765);
+  const shore=northShore;
+  if(boat.z>=shore(x)&&shipClear(x,boat.z))boat.x=x;
+  const z=clamp(boat.z+sin(boat.angle)*boat.speed*dt,shore(boat.x),1440);
+  if(shipClear(boat.x,z))boat.z=z;
+  }
+  updateWake(boat,dt);
   crew(t);peopleStep(dt,t);syncUI();
   if((feetTick++%12)===0)studio.mixScene();
   return true;
@@ -310,6 +351,12 @@ function kittenStep(dt,t,mx,mz){
     cat.busy=cat.nap=false;cat.rise=0;
   }
   catIdle+=dt;
+  if(!room&&hero.z>845&&islandIndex(hero.x)===2&&catIdle>.8&&catIdle<4&&separation(hero,cat)<37){
+    const [x,z]=islets[2].points[forestOrder[tales.forest]??3];
+    cat.busy=true;cat.motion=0;cat.chase=cat.nap=cat.shelter=false;
+    cat.facing=faceTowards(cat.facing,Math.atan2(x+islets[2].x-cat.x,z+southZ-cat.z),dt,10,6);
+    return;
+  }
   if(catIdle<3||separation(hero,cat)>42){
     cat.nap=cat.chase=cat.busy=cat.shelter=false;return;
   }

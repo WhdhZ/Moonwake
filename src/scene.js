@@ -38,15 +38,16 @@ let trackingLayer,lastView,lastTilt,lastScale,lastX,lastY,lastPan;
 let rotateUntil=0,preparedLight=0,preparedSky=0;
 function trackingBackground(){
   const pad=clamp(round(90*scale),80,184),w=W+pad*2,h=H+pad*2;
+  const region=nearbyShores(hero.x,hero.z)+(hero.z>770?8:0);
   let tile=trackingLayer;
-  if(!tile||tile.light!==lightVersion||tile.w!==w||tile.h!==h||tile.scale!==scale||tile.yaw!==yaw||tile.tilt!==tilt||
+  if(!tile||tile.region!==region||tile.light!==lightVersion||tile.w!==w||tile.h!==h||tile.scale!==scale||tile.yaw!==yaw||tile.tilt!==tilt||
      abs(ox-tile.x)>pad||abs(oy-tile.y)>pad){
     const saved=[W,H,N,ox,oy,pixels,depth,mirror,mirrorDepth];
     if(!tile||tile.w!==w||tile.h!==h){
       tile=trackingLayer={w,h,color:viewBuffer(Uint32Array,w*h,17*MiB),z:viewBuffer(Float32Array,w*h,22*MiB),
         ref:viewBuffer(Uint32Array,w*h,27*MiB),refZ:viewBuffer(Float32Array,w*h,32*MiB)};
     }
-    Object.assign(tile,{x:ox,y:oy,yaw,tilt,scale,light:lightVersion});
+    Object.assign(tile,{x:ox,y:oy,yaw,tilt,scale,region,light:lightVersion});
     W=w;H=h;N=w*h;ox+=pad;oy+=pad;
     pixels=tile.color.fill(0);depth=tile.z.fill(-1e5);
     mirror=tile.ref.fill(0);mirrorDepth=tile.refZ.fill(-1e5);
@@ -72,7 +73,7 @@ function camera(parallel=false){
   scale=(sailing?.free?zoom*.82:sailing?.92:zoom)*base;
   const x=lerp(hero.x,cat.x,.14),z=lerp(hero.z,cat.z,.14);
   ox=round(W*(followPair?.5:.455)-(x*ca-z*sa)*scale+panX);
-  oy=round(H*(sailing?.free?.54:vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
+  oy=round(H*(sailing?.free?.54+(vertical?.04:.18)*clamp((hero.z-510)/305):vertical?.565:followPair?.59:.75)-((x*sa+z*ca)*st-(followPair?39:25)*ct)*scale+panY);
   // Avoid allocating/repainting the padded walking cache during short
   // gaps in a drag. A subpixel change that rounds away needs no repaint.
   const same=!relight&&lastView===yaw&&lastTilt===tilt&&lastScale===scale;
@@ -82,7 +83,7 @@ function camera(parallel=false){
   seaLine=round(clamp(H*(.32-(st-.39)*.74)-(zoom-1)*H*.28+panY,1,H*.68));
   // At side angles another island can occupy the projected horizon.
   // Intersect each shoreline with the on-screen range before placing sky.
-  for(const [l,b,r,f] of paths){
+  for(const [l,b,r,f] of horizonBounds(hero.x,hero.z)){
     const corners=[[l,b],[r,b],[r,f],[l,f]].map(([u,v])=>project(u,v,0));
     for(let j=0;j<4;j++){
       const [u,v]=corners[j],[x1,y1]=corners[(j+1)%4];
@@ -106,20 +107,26 @@ function draw(t){
   pixels.set(fixedColor);depth.set(fixedDepth);mirror.set(fixedMirror);mirrorDepth.set(fixedMirrorDepth);
   atmosphere(t);
   for(let i=0;i<W*seaLine;i++)if(depth[i]>-1e4)pixels[i]=fixedColor[i];
-  hands(56,1,124);drawLaunch(t);props(t);drawPeople(t);
+  const south=hero.z>770;
+  if(!south){hands(56,1,124);props(t);drawPeople(t)}
+  if(!south||sailing?.free)drawLaunch(t);
+  if(hero.z>425)southProps(t);
   sunShadow(hero.x,hero.z,29,26.5+hero.rise);
   sunShadow(cat.x,cat.z,12,26.5+cat.rise);
   keepers(t);
   if(cat.shelter&&!sailing)rainUmbrella({id:5,x:cat.x+4,z:cat.z},23+cat.rise);
-  const ferry=tiedBoat(t);
+  const ferry=south?null:tiedBoat(t);
   sea(t);
-  tideRings(t);
-  mooring(ferry);
-  woodsmoke(t);
+  if(!south){
+    tideRings(t);mooring(ferry);woodsmoke(t);
+    flares(boat,t,ferry.x,ferry.z,ferry.h,ferry.r);fireflies(t);
+  }
   for(const tile of scenery())flares(tile,t);
-  flares(boat,t,ferry.x,ferry.z,ferry.h,ferry.r);
-  fireflies(t);
-  wake(t);mistBands(t);rainAtHarbor(t);finishFrame();accents(t);
+  if(hero.z>425)southEffects(t);
+  if(!south||sailing?.free)wake(t);
+  mistBands(t);rainAtHarbor(t);finishFrame();
+  if(!south)accents(t);else catCues(t);
+  if(hero.z>800&&!sailing)southMarkers(t);
   ctx.putImageData(frame,0,0);
 }
 resize();draw(0);
@@ -169,6 +176,7 @@ if(renderMode){
   const byID=id=>document.getElementById(id),nav=document.querySelector('nav');
   const pointers=new Map(),keys=new Set(),taps=new Set();
   const clearKeys=()=>{keys.clear();taps.clear();neutral()};
+  lifePanel.addEventListener('focusin',()=>{clearKeys();pointers.clear()});
   const held=k=>keys.has(k)||taps.has(k);
   let time=0,last=performance.now(),paused=false,orbiting=false,dirty=false;
   let hiddenTimer,previousTap=0,pressTime=0,distance=0;
@@ -183,7 +191,7 @@ if(renderMode){
     paused=v;studio.pause(v);ui('rest').hidden=!v;clearKeys();byID('motion').setAttribute('aria-pressed',String(v));dirty=true;
   }
   function reset(){
-    setOrbit(false);followPair=false;yaw=homeYaw;tilt=homePitch;zoom=1.1;if(room){zoom=1.025;yaw=.228;tilt=.602}panX=panY=0;dirty=true;
+    guideCamera=false;setOrbit(false);followPair=false;yaw=homeYaw;tilt=homePitch;zoom=1.1;if(room){zoom=1.025;yaw=.228;tilt=.602}else if(!sailing&&hero.z>800){yaw=PI-.16;tilt=.48}panX=panY=0;dirty=true;
   }
   function portrait(){
     setOrbit(false);
@@ -212,6 +220,7 @@ if(renderMode){
     zoom=k;clampPan();dirty=true;
   }
   function turn(dx,dy){
+    if(sailing?.free)guideCamera=false;
     yaw+=dx;tilt=clamp(tilt+dy,.177,1.12);dirty=true;rotateUntil=performance.now()+160;
   }
   let dragBounds;
@@ -226,7 +235,7 @@ if(renderMode){
   function mapPanel(open){
     chartOpen=open;clearKeys();ui('chartShade').hidden=!open;
     document.body.classList.toggle('inPanel',open);
-    if(open)drawChart();
+    if(open){drawChart();ui('chartSail').onclick=()=>{mapPanel(false);openLife(1)}}
     last=performance.now();dirty=true;
   }
   function timePanel(open){
@@ -252,7 +261,7 @@ if(renderMode){
     clearKeys();openLedger();
   }
   byID('bagKey').onclick=backpack;
-  byID('mapKey').onclick=()=>{if(sailing?.free){openLife(1);return}if(!paused&&!dialogue&&!fishGame&&!sailing&&!boarding)mapPanel(true)};
+  byID('mapKey').onclick=()=>{if(sailing?.free||!room&&hero.z>800){openLife(1);return}if(!paused&&!dialogue&&!fishGame&&!sailing&&!boarding)mapPanel(true)};
   byID('chartShade').onclick=e=>{if(e.target===byID('chartShade'))mapPanel(false)};
   byID('closeChart').onclick=()=>mapPanel(false);
   byID('audio').onclick=studio.toggle;
@@ -309,7 +318,7 @@ if(renderMode){
   const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase();
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(lifePanel.open){if(e.key==='Escape'||e.code==='KeyL'&&!e.repeat){e.preventDefault();lifePanel.close()}return}
+    if(lifePanel.open){if(e.key==='Escape'||(e.code==='KeyL'||e.code==='KeyQ'&&pageLife===1)&&!e.repeat){e.preventDefault();lifePanel.close()}return}
     const k=keyName(e);
     if(k==='l'&&!e.repeat){openLife();return}
     if(k===' '||k==='escape')e.preventDefault();
@@ -323,7 +332,7 @@ if(renderMode){
       if(!e.repeat&&['1','2','escape'].includes(k))depart(k==='escape'?-1:Number(k)-1);
       return;
     }
-    if(!paused&&sailing?.free&&k==='q'){if(!e.repeat)openLife(1);return}
+    if(!paused&&!chartOpen&&(sailing?.free||!room&&hero.z>800)&&k==='q'){if(!e.repeat)openLife(1);return}
     if(!paused&&sailing?.free&&[' ','e','h','f'].includes(k)){
       if(!e.repeat){if(k==='h')endCruise(sailing.start);else seaAction()}return;
     }
@@ -406,7 +415,8 @@ if(renderMode){
   }
   setTimeout(()=>projectionPool.start(view=>useProjection(view,time),()=>{lastView=undefined;dirty=true}),300);
   if(location.hash==='#check'){
-    window.inspectGame=()=>({life,yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
+    window.chartView=(a,d,k)=>{yaw=a;tilt=d;zoom=k;insideDirty=dirty=true};
+    window.inspectGame=()=>({tales,loaded:[...southModels.keys()],life,yaw,zoom,threads:projectionPool.stats(),clock,timetable,folk:folk.map(({name,x,z,active,activity})=>({name,x,z,active,activity})),hero,cat,room,voyage,bag,ledger,dashBuff,catchBuff,sleeping,fishGame,sailing,boarding,chartOpen,paused,festival,petTime,dialogue:!!dialogue,audio:studio.status()});
     window.visit=(x,z)=>{clearKeys();respawn();hero.x=x;hero.z=z;cat.x=x+13;cat.z=z+2;hasWalked=true;dirty=true;syncUI()};
   }
   requestAnimationFrame(loop);

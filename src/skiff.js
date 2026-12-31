@@ -32,9 +32,9 @@ function seaMarks(t){
   if(!hull)buildSkiff();
   const {x,z,angle}=sailing,h=1+sin(t*PI)*.85;
   for(const reflect of [true,false])stamp(hull,x,z,h,angle,reflect);
-  for(const p of ports)if(abs(p.x-x)<530)stamp(buoy,p.x,p.sea,h);
+  for(const p of southPorts())if(abs(p.x-x)<530&&abs(p.sea-z)<460)stamp(buoy,p.x+39,p.sea,h);
   coves.forEach(([u,v],i)=>{
-    if(!(sailing.taken>>i&1)&&abs(u-x)<510)stamp(flotsam,u,v,h+sin(t*PI+i));
+    if(!(sailing.taken>>i&1)&&abs(u-x)<510&&abs(v-z)<500)stamp(flotsam,u,v,h+sin(t*PI+i));
   });
 }
 function skiffWake(t){

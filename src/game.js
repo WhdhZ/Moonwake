@@ -28,6 +28,7 @@ let dialogue=null,chartOpen=false,festival=0,fishGame=null,actionClock=0,petTime
 let target=null,travelTime=0,noticeTimer,feetTick=0;
 function nearTarget(){
   if(room)return nearestInside();
+  if(hero.z>800)return islandFocus();
   const door=entranceNear();if(door)return door;
   if(voyage.lighthouse){
     const pier=ports.find(p=>separation(hero,p)<19);
@@ -59,7 +60,15 @@ function toast(message,ms=2400){
 }
 function syncUI(){
   const area=room==='loft'?'海风阁':room?(room==="station"?"候船屋":"灯塔工坊"):sailing?.free?'月汐外海':sailing?"月汐夜航":position(hero.x,hero.z);
-  if(ui('district').textContent!==area)ui('district').textContent=area;
+  const island=!room&&!sailing&&islandAt(hero.x,hero.z);
+  const district=island?island.harbor:area;
+  if(ui('district').textContent!==district)ui('district').textContent=district;
+  if(island)shoreTask(island);
+  else if(sailing?.free){
+    const el=ui('task'),text=pilot?'引航中 · 可接管':navPoint<0?'打捞漂流箱':'自由掌舵';
+    if(!el.dataset.south)el.dataset.south='1';
+    if(el.textContent!==text)el.textContent=text;
+  }else if(ui('task').dataset.south){delete ui('task').dataset.south;saveStory()}
   if(sailing?.free){seaHint();return}
   if(sailing){ui('hint').hidden=false;ui('hintText').textContent='提前靠岸 · '+sailing.end.harbor;ui('help').hidden=true;return}
   target=nearTarget();
@@ -145,6 +154,7 @@ function interact(){
   if(n?.type==='hours'){ui('clockKey').click();return}
   actionClock=.82;
   if(!n)return;
+  if(n.type==='explore'){islandUse(n);return}
   if(n.type==='door'){enterRoom(n.room,n);return}
   if(room){hero.aim=Math.atan2(n.x-hero.x,n.z-hero.z);useFurniture(n);return}
   hero.aim=Math.atan2(n.x-hero.x,n.z-hero.z);
@@ -181,6 +191,7 @@ function petCat(dt){
 }
 function tickGame(dt,t,mx,mz,run){
   tickClock(dt);travelTime+=dt;tickBuffs(dt);
+  if(tales.whale>0)tales.whale=max(0,tales.whale-dt);
   if(lifePlaying(dt,t,mx,mz,run))return;
   if(sailing){boatStep(dt,t);return}
   if(dialogue||petTime||fishGame||boarding)mx=mz=0;

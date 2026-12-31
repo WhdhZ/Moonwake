@@ -121,15 +121,32 @@ const projectionPool=(()=>{
     }catch(e){stop(e)}
   }
   function available(){return ready>0&&ready===workers.length&&!failed}
+  // Two windowed island slots, shared by the original and Ply2D editions.
+  // The west and east shores are never visible at the same time.
+  let sentMask=0;
+  function streamShores(){
+    let mask=0;
+    for(const [id,model] of southModels)if(nearbyShores(hero.x,hero.z)>>id&1){
+      mask|=1<<id;
+      if(!(sentMask>>id&1)){
+        for(const slot of workers)slot.worker.postMessage({shore:model});
+      }
+    }
+    if(mask!==sentMask){
+      discard();sentMask=mask;
+      for(const slot of workers)slot.worker.postMessage({retain:mask});
+    }
+  }
   function submit(t=lastFrameTime,turn=true){
     if(!available())return false;
+    if(hero.z>=425||sentMask)streamShores();
     const size=round(25*clamp(.87+.13*scale,.9,1.23));
     if(skyID!==skyVersion||skySize!==size){
       skyID=skyVersion;skySize=size;skyClock={...clock};
     }
     const view={id:++seq,requested:performance.now(),epoch,t,turn,W,H,plyOn,yaw,tilt,scale,ca,sa,ct,st,ox,oy,seaLine,
       skyVersion,skyClock,lighting:lightVersion,clock:{...clock},
-      hero:{...hero},cat:{...cat},voyage:{...voyage},scarf:bag.scarf,hasWalked,
+      tales:hero.z>425?{...tales}:null,hero:{...hero},cat:{...cat},voyage:{...voyage},scarf:bag.scarf,hasWalked,
       petTime,festival,fishGame:fishGame&&{t:fishGame.t},sailing:sailing&&{...sailing},
       folk:folk.map(({x,z,walk,phase,facing,active})=>({x,z,walk,phase,facing,active}))};
     tune(view.requested,turn);

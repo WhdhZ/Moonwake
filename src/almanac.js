@@ -55,7 +55,7 @@ function readSky(force=false,custom=-1){
 readSky(true);
 function openStreets(){
   // Clear space for an awning if it opens over the traveller at six.
-  if(room||!clock.open||sailing)return;
+  if(room||!clock.open||sailing||hero.z>800)return;
   let moved=false;
   for(const [a,r] of [[hero,6],[cat,4]]){
     if(a.x> -247||walkable(a.x,a.z,r))continue;

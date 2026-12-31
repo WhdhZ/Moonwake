@@ -38,6 +38,7 @@ const clearSquare=solids.filter(([x,z])=>![-505,-396,-334,-538,-320].includes(x)
 const streetSolids=()=>typeof clock==='undefined'||clock.open?solids:clearSquare;
 const obstacles=()=>inRoom()?roomBlocks[room]:streetSolids();
 function walkable(x,z,r){
+  if(!inRoom()&&z>800)return southWalk(x,z,r);
   if(inRoom()){
     if(x< -123+r||x>123-r||z< -83+r||z>88-r)return false;
   }else
@@ -51,6 +52,9 @@ function walkable(x,z,r){
 }
 function deckHeight(x,z){
   if(inRoom())return 0;
+  if(z>800){
+    const id=islandIndex(x);return southHeight(id,x-islets[id].x,z-southZ);
+  }
   if(x>=34&&x<=78&&z>=3&&z<21)return clamp((21-z)*.43,0,6);
   if(x>=38&&x<=74&&z< -114&&z> -131)return clamp((z+131)*.55,0,6);
   return 0;

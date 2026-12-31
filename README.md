@@ -1,10 +1,22 @@
 # 月汐渡口 · Moonwake
 
-**群岛篇 2.0**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/raw/refs/heads/main/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
+**群岛篇 · 南方三岛**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/raw/refs/heads/main/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
 
 在候船屋楼上布置自己的海边小屋，带着三花猫驾船寻找漂流箱。白天去晚霞钓台借一根鱼竿，傍晚到枫灯夜市卖鱼。等花岬的灯塔亮起来，就能和猫一起搭上夜航船。
 
 ![月夜的候船屋，旅人和三花猫在两艘船前等候](gallery/Isles-Harbor.png)
+
+## 夜航荧光海湾
+
+![夜航中的旅人驾船驶进荧光海湾，青蓝尾流从三群水母间掠过，岸上亮着一排暖灯](gallery/Isles-Bay.png)
+
+开局点 **旅居 → 自由航行 → 荧光海湾**，再点方向条的 **引航**。到浮标旁点 **操作** 或按 **E** 上岸。夜潮从 18:00 持续到次日 06:00。沿着水母寻找三座潮铃，最后到观鲸台看鲸跃。白天到访可以点时钟等到「夜市 19:30」。
+
+| 樱花山村 · 跨过木桥找风铃 | 迷雾森林 · 跟着三花找林灯 |
+| --- | --- |
+| ![樱花、溪流与茶屋旁的木水车](gallery/Isles-Sakura.png) | ![栈道尽头的石门、萤火与巨木](gallery/Isles-Forest.png) |
+
+三座新岛都能步行探索和自由转镜。每座岛有一件纪念品，带回家的收藏会出现在海风阁窗边。原有灯塔任务和定线夜航船照常开放。[三岛路线与解谜](GUIDE.md#南方三岛) · [四个系统的设计与进度](DESIGN.md)
 
 ## 海风阁与外海
 
@@ -64,7 +76,7 @@
 
 | 版本 | 仓库内的离线文件 |
 | --- | --- |
-| 群岛篇 2.0 | [index.html](index.html) 与 [Moonwake-Isles.html](Moonwake-Isles.html) 内容相同 |
+| 群岛篇 · 南方三岛 | [index.html](index.html) 与 [Moonwake-Isles.html](Moonwake-Isles.html) 内容相同 |
 | Ply2D 初版 | [Moonwake-Ply2D.html](Moonwake-Ply2D.html)，可比较旅人、猫和候船屋 |
 | 昼夜天气版 1.0 | [Moonwake-Classic.html](Moonwake-Classic.html) · [原始提交和截图](https://github.com/WhdhZ/Moonwake/tree/v1.0.0) |
 
@@ -81,7 +93,11 @@ node ply/isles/check.cjs
 node ply/perf/input.cjs
 node ply/mobile.cjs
 node ply/life.cjs
+node ply/south.cjs
+node ply/south-perf.cjs
 ```
+
+三岛测试先检查六个港口间的 30 条单向航线和登岸后的步行可达性，再用 Chrome 触屏模拟走完航线和关键互动。测试会定位到各任务点以复测解谜。设置环境变量 `MW_NO_WORKER=1` 可检查无工作线程的前台绘制。请单独运行出帧测试，结果为桌面 Chrome 触屏视口下的画布更新数据。
 
 默认构建同时生成 `index.html` 和 `Moonwake-Isles.html`。运行 `node build.mjs --classic` 重建昼夜天气版，`node build.mjs --ply` 重建初版对比文件。
 

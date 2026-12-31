@@ -6,7 +6,11 @@ function partition(model){
   for(let i=0,k=0;i<faces.length;i++,k+=7){
     const key=((data[k]>>4)+64)*4096+((data[k+1]>>4)+32)*32+(data[k+2]>>4)+1;
     let b=bins.get(key);
-    if(!b){b={count:0,key,mask:0};bins.set(key,b)}
+    if(!b){b={count:0,key,mask:0,x0:15,x1:0,z0:15,z1:0,h0:15,h1:0};bins.set(key,b)}
+    const x=data[k]&15,z=data[k+1]&15,h=data[k+2]&15;
+    b.x0=min(x,b.x0);b.x1=max(x,b.x1);
+    b.z0=min(z,b.z0);b.z1=max(z,b.z1);
+    b.h0=min(h,b.h0);b.h1=max(h,b.h1);
     b.count++;b.mask|=faces[i];
   }
   let off=0;
@@ -16,6 +20,10 @@ function partition(model){
     off+=b.count;
     const key=b.key;
     b.x=((key>>12)-64)*16+7.5;b.z=(((key>>5)&127)-32)*16+7.5;b.h=((key&31)-1)*16+7.5;
+    // Keep the original origin for depth ordering and subpixel lookup.
+    // Only the visibility tests use the tighter occupied voxel bounds.
+    b.dx=(b.x1+b.x0-15)*.5;b.dz=(b.z1+b.z0-15)*.5;b.dh=(b.h1+b.h0-15)*.5;
+    b.rx=(b.x1-b.x0)*.5+.7;b.rz=(b.z1-b.z0)*.5+.7;b.rh=(b.h1-b.h0)*.5+.7;
     b.near=0;blocks.push(b);
   }
   const body=terrainData(Int32Array,faces.length*5),mask=terrainData(Uint8Array,faces.length);
@@ -121,12 +129,20 @@ function raster(model,reflect){
     if(u+bw<0||u-bw>=W0)continue;
     const v=oy+(sa*block.x+ca*block.z)*p-block.h*q;
     if(v+bh<0||v-bh>=H0)continue;
+    const cx=u+a*block.dx-b*block.dz;
+    const cy=v+(sa*block.dx+ca*block.dz)*p-block.dh*q;
+    const rx=abs(a)*block.rx+abs(b)*block.rz+.03;
+    const ry=(abs(sa)*block.rx+abs(ca)*block.rz)*p+abs(q)*block.rh+.03;
+    if(cx+rx<0||cx-rx>=W0||cy+ry<0||cy-ry>=H0)continue;
     if(reflect){
-      const l=max(0,(u-bw-14)>>4),r=min(waterW-1,(u+bw+30)>>4);
-      const top=max(0,(v-bh-14)>>4)*waterW,bot=min((H0+15)>>4,(v+bh+30)>>4)*waterW;
+      const l=max(0,(cx-rx-14)>>4),r=min(waterW-1,(cx+rx+30)>>4);
+      const top=max(0,(cy-ry-14)>>4)*waterW,bot=min((H0+15)>>4,(cy+ry+30)>>4)*waterW;
       if(waterCells[bot+r]-waterCells[bot+l]===waterCells[top+r]-waterCells[top+l])continue;
     }
-    if(!reflect&&block.count>90&&covered(zs,W0,max(0,ceil(u-bw)),min(W0-1,floor(u+bw)),max(0,ceil(v-bh)),min(H0-1,floor(v+bh)),block.near+14))continue;
+    if(!reflect&&block.count>90){
+      const front=block.near+((sa*block.dx+ca*block.dz)+abs(sa)*block.rx+abs(ca)*block.rz)*ct+(block.dh+block.rh)*st;
+      if(covered(zs,W0,max(0,ceil(cx-rx)),min(W0-1,floor(cx+rx)),max(0,ceil(cy-ry)),min(H0-1,floor(cy+ry)),front))continue;
+    }
     const end=block.end,U0=u*64+.5,V0=v*64+.5,D0=reflect?(sa*block.x+ca*block.z)*ct-block.h*st:block.near;
     if(fast){
       engine.block(block.first,end,+(u-bw>1&&v-bh>1&&u+bw<W0-1&&v+bh<H0-1),U0,V0,D0);

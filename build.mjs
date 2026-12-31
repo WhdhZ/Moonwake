@@ -14,7 +14,7 @@ const read=f=>{
   return perf?perf.performanceHooks(f,s):s;
 };
 const js=['stack','fast','solar','raster','bay','harbor','station','garden','boat','islands','keepers','walk','weather','climate','almanac','audio','people','routines','ferry','rooms','trade','game','parallel','scene']
-  .map(f=>read(f+'.js')).join('\n').replace('/* TOUCH INPUT */',()=>read('mobile.js'));
+  .map(f=>read(f+'.js')).join('\n').replace('/* TOUCH INPUT */',()=>read('mobile.js')).replace('/* FPS TEST */',()=>read('fps.js'));
 const tracks=Object.fromEntries(['score','sea','foley','cat','horn','rain'].map(k=>[k,readFileSync(here+'audio/'+k+'.mp3').toString('base64')]));
 const wasm=readFileSync(here+(perf?'ply/perf/renderer.wasm':'src/accelerate.wasm')).toString('base64');
 const worker=perf?perf.frameWorker(read,wasm):[read('stack.js').split('class Stack')[0],read('fast.js'),read('solar.js'),read('raster.js'),read('terrain-worker.js')].join('\n').replace('/* WASM */',()=>wasm);

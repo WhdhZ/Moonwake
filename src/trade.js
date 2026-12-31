@@ -24,7 +24,7 @@ const cashKey='moonwake.market.1';
 const bag={coins:18,silver:0,bream:0,glow:0,koi:0,bait:0,rod:0,cake:0,soup:0,firework:0,
   mint:0,iris:0,caught_silver:0,caught_bream:0,caught_glow:0,caught_koi:0,ticket:0,towerBox:0,stationBox:0,scarf:0};
 try{
-  const old=JSON.parse(localStorage.getItem(cashKey));
+  const old=!testingFPS&&JSON.parse(localStorage.getItem(cashKey));
   for(const k of Object.keys(bag))if(old&&Number.isSafeInteger(old[k])&&old[k]>=0)bag[k]=old[k];
 }catch{}
 let ledger=null,dashBuff=0,catchBuff=0;
@@ -78,7 +78,7 @@ function itemIcon(id){
   return icons[id]=c.toDataURL();
 }
 function saveBag(){
-  try{localStorage.setItem(cashKey,JSON.stringify(bag))}catch{}
+  if(!testingFPS)try{localStorage.setItem(cashKey,JSON.stringify(bag))}catch{}
   ui('purse').textContent=bag.coins;ui('balance').textContent=bag.coins+' 金币';
 }
 function earn(value,note){bag.coins+=value;saveBag();toast(note+'　·　+'+value+' 金币')}

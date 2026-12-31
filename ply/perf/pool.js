@@ -7,6 +7,33 @@ const projectionPool=(()=>{
   let ready=0,epoch=1,seq=0,presented=0,lastCompleted=0,failed=false,pending=null;
   let lastPresentation=-Infinity,callback,recover,skyClock,skyID=-1,skySize=-1;
   const completed=[],spares=[];
+  // Some mobile CPUs share their fast cores. Compare completed canvas
+  // frames during sustained motion, and back off if a third job competes.
+  let limit=0,windowStart=0,windowFrames=0,previous=0,trial=0,retry=0;
+  function tune(now,turn){
+    if(!touchMode||workers.length!==3)return;
+    if(!turn||now-previous>250){
+      windowStart=now;windowFrames=lastCompleted;
+      if(trial){trial=0;limit=2}
+    }
+    previous=now;
+    if(!turn||now-windowStart<1500)return;
+    const fps=(lastCompleted-windowFrames)*1000/(now-windowStart);
+    windowStart=now;windowFrames=lastCompleted;
+    if(trial){
+      if(fps<trial*1.05)limit=2;
+      retry=now+10000;trial=0;
+    }else if(limit===2&&fps>0&&fps<58&&now>=retry){
+      trial=fps;limit=3;
+    }else if(limit===3&&fps<55&&now>=retry){
+      limit=2;retry=now+1500;
+    }
+  }
+  function pump(){
+    if(pending&&free.length&&workers.length-free.length<limit){
+      const view=pending;pending=null;dispatch(free.pop(),view);
+    }
+  }
   function recycle(buf){if(spares.length<workers.length+2)spares.push(buf)}
   function discard(){
     pending=null;epoch++;skyID=-1;
@@ -56,8 +83,7 @@ const projectionPool=(()=>{
         while(completed.length>2)recycle(completed.shift().buffer);
       }
     }else recycle(data);
-    if(pending){const v=pending;pending=null;dispatch(slot,v)}
-    else free.push(slot);
+    free.push(slot);pump();
   }
   function start(onView,onFailure){
     if(!engine||!window.Worker||navigator.hardwareConcurrency<3||workers.length)return;
@@ -66,7 +92,9 @@ const projectionPool=(()=>{
       const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       const cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory||4;
       // Each worker owns a Wasm heap and a copy of both terrain sets.
-      const count=mem<4?1:touchMode?2:cores>=10&&mem>=8?4:cores>=6?3:2;
+      const mobileLimit=cores>=8&&mem>=8?3:2;
+      const count=mem<4?1:touchMode?mobileLimit:cores>=10&&mem>=8?4:cores>=6?3:2;
+      limit=touchMode?min(2,count):count;
       for(let i=0;i<count;i++){
         const worker=new Worker(url),slot={worker,job:null};
         workers.push(slot);
@@ -104,11 +132,12 @@ const projectionPool=(()=>{
       hero:{...hero},cat:{...cat},voyage:{...voyage},scarf:bag.scarf,hasWalked,
       petTime,festival,fishGame:fishGame&&{t:fishGame.t},sailing:sailing&&{...sailing},
       folk:folk.map(({x,z,walk,phase,facing,active})=>({x,z,walk,phase,facing,active}))};
-    if(free.length)dispatch(free.pop(),view);else pending=view;
+    tune(view.requested,turn);
+    pending=view;pump();
     return true;
   }
   return {start,submit,present,discard,available,busy:()=>!!pending||workers.some(s=>s.job?.epoch===epoch),
-    stats:()=>({ready,failed,lastCompleted,active:available()})};
+    stats:()=>({ready,limit,failed,lastCompleted,active:available()})};
 })();
 function useProjection(view){
   if(!view.buffer)return;

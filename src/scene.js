@@ -213,8 +213,9 @@ if(renderMode){
   function turn(dx,dy){
     yaw+=dx;tilt=clamp(tilt+dy,.177,1.12);dirty=true;rotateUntil=performance.now()+160;
   }
+  let dragBounds;
   function pointer(e){
-    const rect=canvas.getBoundingClientRect();
+    const rect=pointers.size&&dragBounds||canvas.getBoundingClientRect();
     return [(e.clientX-rect.left)/rect.width*W-W*.5,(e.clientY-rect.top)/rect.height*H-H*.5];
   }
   function pinch(){
@@ -267,6 +268,7 @@ if(renderMode){
   nav.addEventListener('pointermove',controls);
   nav.addEventListener('click',e=>{if(e.detail)document.activeElement.blur();controls()});
   canvas.addEventListener('pointerdown',e=>{
+    if(!pointers.size)dragBounds=canvas.getBoundingClientRect();
     canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pointer(e));
     pressTime=performance.now();distance=pointers.size>1?10:0;
   });
@@ -274,7 +276,10 @@ if(renderMode){
     if(!pointers.has(e.pointerId)){if(e.pointerType==='mouse')controls();return}
     let prev=pointers.get(e.pointerId),p=pointer(e);
     let dx=p[0]-prev[0],dy=p[1]-prev[1];distance+=hypot(dx,dy);
-    if(distance>1){setOrbit(false);nav.classList.remove('show')}
+    if(distance>1){
+      if(orbiting)setOrbit(false);
+      if(nav.classList.contains('show'))nav.classList.remove('show');
+    }
     if(pointers.size>=2){
       let [x,y,r]=pinch();pointers.set(e.pointerId,p);
       let [nx,ny,nr]=pinch();magnify(nr/max(.001,r),x,y);
@@ -355,6 +360,7 @@ if(renderMode){
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
   window.addEventListener('resize',()=>{neutral();pointers.clear();panX=panY=0;resize();draw(time)});
+  /* FPS TEST */
   function loop(now){
     requestAnimationFrame(loop);
     refreshPad();
@@ -365,7 +371,7 @@ if(renderMode){
     const dt=clamp(elapsed/1000,0,.1);
     if(!paused){
       time=(time+dt)%16;
-      if(orbiting&&!sailing)turn(dt*TAU/42,0);
+      if(orbiting&&!sailing)turn(dt*TAU/(testingFPS?3:42),0);
     }
     if(keys.size){
       const dx=keys.has('arrowright')-keys.has('arrowleft'),dy=keys.has('arrowdown')-keys.has('arrowup');

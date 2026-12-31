@@ -27,7 +27,7 @@ const {pathToFileURL}=require('node:url'),{resolve}=require('node:path');
    assert(Math.hypot(end.hero.x-start.hero.x,end.hero.z-start.hero.z)>3);
    assert(Math.hypot(end.hero.vx,end.hero.vz)<1);
    assert(end.threads.lastCompleted>start.threads.lastCompleted);
-   assert(end.threads.ready<=2&&end.yaw!==start.yaw&&end.zoom===start.zoom);
+   assert(end.threads.ready<=3&&end.yaw!==start.yaw&&end.zoom===start.zoom);
    await send('Start',thumb);await send('Move',run);await send('Cancel');await wait(100);
    assert(!await page.locator('#stick.run').count());
    console.log(width,'walk, drag, stop and cancel passed');

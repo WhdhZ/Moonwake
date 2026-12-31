@@ -1,5 +1,6 @@
 // Game minutes are independent of the short looping animation clock.
-const cycleKey='moonwake.tide.1',demoClock=location.hash==='#render';
+const testingFPS=location.hash==='#fps';
+const cycleKey='moonwake.tide.1',demoClock=testingFPS||location.hash==='#render';
 const climates=[
   {name:'晴朗',icon:0,cover:0,rain:0,fog:0},
   {name:'多云',icon:1,cover:.63,rain:0,fog:.14},

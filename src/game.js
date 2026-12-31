@@ -2,7 +2,7 @@ const ui=id=>document.getElementById(id);
 const saveKey='moonwake.evening.1';
 const voyage={shells:0,lamps:0,fish:0,trade:false,greet:false,lighthouse:false};
 try{
-  const data=JSON.parse(localStorage.getItem(saveKey));
+  const data=!testingFPS&&JSON.parse(localStorage.getItem(saveKey));
   if(data)for(const key of Object.keys(voyage))if(typeof data[key]===typeof voyage[key])voyage[key]=data[key];
 }catch{}
 const bits=value=>(value&1)+((value>>1)&1)+((value>>2)&1);
@@ -14,7 +14,7 @@ const checklist=()=>[
   [voyage.lighthouse,'点亮灯塔','集齐三枚灯芯，去东边灯塔前找小葵。',lights()]
 ];
 function saveStory(){
-  try{localStorage.setItem(saveKey,JSON.stringify(voyage))}catch{}
+  if(!testingFPS)try{localStorage.setItem(saveKey,JSON.stringify(voyage))}catch{}
   ui('count').textContent=lights()+' / 3';
   ui('task').textContent=voyage.lighthouse?'归航灯已亮  ·  自由探索':lights()===3?'去灯塔找小葵':!voyage.greet&&!lights()&&!voyage.shells&&!voyage.lamps?'去见乔船长':voyage.shells===7&&!voyage.trade?'去夜市找阿杏':'收集归航灯芯';
 }

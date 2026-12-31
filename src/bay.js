@@ -27,6 +27,7 @@ function sparkle(x,y,c,a=1,r=1){
   }
 }
 let starfield=[], lites=[],moonX,moonY,lightX,lightY,backdrop,panorama;
+let skyShift=0,skyDrop=0,skyScratch;
 function sky(){
   const w=W+256,h=round(H*.75),line=seaLine;
   const size=round(25*clamp(.87+.13*scale,.9,1.23));
@@ -38,17 +39,17 @@ function sky(){
     pixels=screen;W-=256;H=oldH;seaLine=line;
   }
   const shift=128-round(sin(yaw-homeYaw)*89);
+  if(!skyScratch||skyScratch.length!==W*h)skyScratch=new Uint32Array(W*h);
+  backdrop=skyScratch.subarray(0,line*W);
   for(let i=0;i<line;i++){
     const offset=(h-line+i)*w+shift;
-    pixels.set(panorama.data.subarray(offset,offset+W),i*W);
+    backdrop.set(panorama.data.subarray(offset,offset+W),i*W);
   }
+  pixels.set(backdrop);
   moonX=panorama.moonX-shift;lightX=panorama.lightX-shift;
   lightY=line-38;moonY=panorama.moonY+line-h;
-  starfield=panorama.starfield.map(([x,y,...a])=>[x-shift,y+line-h,...a]);
-  lites=panorama.lites.map(([x,...a])=>[x-shift,...a]);
+  skyShift=shift;skyDrop=line-h;
   shineX=clock.cover>.75?-2000:moonX;
-  if(backdrop?.length!==line*W)backdrop=new Uint32Array(line*W);
-  backdrop.set(pixels.subarray(0,line*W));
 }
 // The shapes of cloud banks are stable across the palette changes.
 // Compute their noise only once per viewport, never per camera turn.
@@ -193,7 +194,8 @@ function paintSky(){
 }
 function atmosphere(t){
   pixels.set(backdrop);
-  for(const [x,y,a,id] of starfield){
+  for(const [sx,sy,a,id] of starfield){
+    const x=sx-skyShift,y=sy+skyDrop;
     let k=(.6+.4*cos(id+t*PI*.75))*a;
     if(hypot(x-moonX,y-moonY)<27+max(0,H*.75-300)*.046)continue;
     sparkle(x,y,0xffefca,k,1);
@@ -302,7 +304,8 @@ function sea(t){
       pixels[i]=ink(R,G,B);
     }
   }
-  if(starPower>.1)for(let [u,c,l] of lites){
+  if(starPower>.1)for(const [sx,c,l] of lites){
+    const u=sx-skyShift;
     for(let y=0;y<l;y++){
       let k=y+seaLine,w=round(u+1.7*sin(y*315+period*3)+(hash(y,u)-.5)*5);
       for(let x=w;x<w+1+floor(hash(y)*4);x++)if(depth[x+k*W]<-1e4)

@@ -1,6 +1,6 @@
 # 月汐渡口 · Moonwake
 
-**群岛篇 2.0**　[下载离线游戏](https://github.com/WhdhZ/Moonwake/releases/latest/download/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
+**群岛篇 2.0**　[在线游玩](https://whdhz.github.io/Moonwake/)　·　[下载离线游戏](https://github.com/WhdhZ/Moonwake/releases/latest/download/Moonwake-Isles.html)　·　[版本记录](https://github.com/WhdhZ/Moonwake/releases)　·　[旅人手册](GUIDE.md)
 
 带着三花猫在三座海岛间散步。白天去晚霞钓台借一根鱼竿，傍晚到枫灯夜市卖鱼。等花岬的灯塔亮起来，就能和猫一起搭上夜航船。
 
@@ -8,7 +8,9 @@
 
 ## 从渡口出发
 
-下载上方的 HTML，用桌面浏览器打开即可离线游玩。也可以下载仓库后双击 [index.html](index.html)。游戏内含模型、音乐和音效，首次按键或点击后开启声音。
+用电脑浏览器打开[月汐渡口](https://whdhz.github.io/Moonwake/)就能开始游戏，无需登录。按 **WASD** 走动，拖动鼠标转动镜头，按 **E** 互动。首次按键或点击后开启声音。
+
+想离线游玩，可以下载上方的 HTML 文件并双击打开，或下载仓库后打开 [index.html](index.html)。在线版和离线版的存档相互独立。
 
 初次到达是晚上八点。沿栈桥找到戴白帽的乔船长，按 **E** 交谈。想先逛夜市就往西走，三家摊位从 **18:00** 营业到午夜。按 **T** 可以查看居民作息和天气，也可以等到指定时段。
 
